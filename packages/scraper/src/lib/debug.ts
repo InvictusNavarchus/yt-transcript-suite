@@ -1,11 +1,6 @@
 import { mkdir, readdir, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 
-export interface DebugConfig {
-	enabled: boolean;
-	baseDir: string;
-}
-
 /**
  * Manages debug file writes in an organized directory structure.
  * Structure: baseDir/videoId/runNumber/<filename>

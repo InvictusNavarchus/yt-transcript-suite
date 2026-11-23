@@ -1,7 +1,6 @@
 import { vi } from 'vitest';
 import { YoutubeTranscriptInvalidVideoIdError } from '../errors';
 import {
-	decodeXmlEntities,
 	defaultFetch,
 	extractVideoMetadata,
 	metadataObjToYaml,
@@ -183,33 +182,6 @@ describe('retrieveVideoId', () => {
 		expect(retrieveVideoId('abc_def-123')).toBe('abc_def-123');
 		expect(retrieveVideoId('___________')).toBe('___________');
 		expect(retrieveVideoId('-----------')).toBe('-----------');
-	});
-});
-
-describe('decodeXmlEntities', () => {
-	it('should decode &amp; to &', () => {
-		expect(decodeXmlEntities('rock &amp; roll')).toBe('rock & roll');
-	});
-
-	it('should decode &#39; and &apos; to single quote', () => {
-		expect(decodeXmlEntities('it&#39;s')).toBe("it's");
-		expect(decodeXmlEntities('it&apos;s')).toBe("it's");
-	});
-
-	it('should decode &quot; to double quote', () => {
-		expect(decodeXmlEntities('a &quot;test&quot;')).toBe('a "test"');
-	});
-
-	it('should decode &lt; and &gt;', () => {
-		expect(decodeXmlEntities('&lt;tag&gt;')).toBe('<tag>');
-	});
-
-	it('should handle multiple entities in one string', () => {
-		expect(decodeXmlEntities('A &amp; B &lt; C &gt; D')).toBe('A & B < C > D');
-	});
-
-	it('should return plain text unchanged', () => {
-		expect(decodeXmlEntities('Hello world')).toBe('Hello world');
 	});
 });
 

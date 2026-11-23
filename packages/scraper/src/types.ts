@@ -11,7 +11,6 @@ export interface TranscriptConfig {
 	lang?: string;
 	format?: 'json' | 'srt' | 'vtt' | 'text';
 	userAgent?: string;
-	cacheTTL?: number;
 	includeMetadata?: boolean;
 	debug?: boolean;
 	debugDir?: string;
