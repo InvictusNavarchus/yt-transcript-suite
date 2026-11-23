@@ -24,7 +24,6 @@
 	],
 	"devDependencies": {
 		"@types/bun": "catalog:",
-		"entities": "^7.0.1",
 		"nock": "^14.0.10",
 		"typescript": "catalog:",
 		"vite": "^7.3.1",
@@ -46,6 +45,7 @@
 		"node": ">=18.0.0"
 	},
 	"dependencies": {
+		"entities": "^7.0.1",
 		"fast-xml-parser": "^5.4.2"
 	}
 }
