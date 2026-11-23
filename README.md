@@ -94,7 +94,7 @@ Execute these commands from the root directory:
 - **Inspect raw Innertube player response (for debugging):**
 
   ```bash
-  bun run inspect <videoId>
+  bun run inspect <video-id-or-url>
   ```
 
 ### Code Quality & Formatting

@@ -42,10 +42,10 @@ bun run cli dQw4w9WgXcQ --format json --metadata -c
 
 ### 2. Inspect Innertube Player Response (`inspect`)
 
-Fetches YouTube's raw `/youtubei/v1/player` JSON payload. Use this to verify data structures or inspect changes in YouTube's internal API schemas.
+Fetches YouTube's raw `/youtubei/v1/player` JSON payload through the scraper's own inspector, so it sees exactly what the transcript pipeline sees. Use this to verify data structures or inspect changes in YouTube's internal API schemas.
 
 ```bash
-bun run inspect <videoId> [options]
+bun run inspect <video-id-or-url> [options]
 ```
 
 #### Options:

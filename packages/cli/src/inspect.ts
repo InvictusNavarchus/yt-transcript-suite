@@ -1,37 +1,38 @@
 /**
- * inspect-player-response.ts
+ * inspect.ts
  *
- * Fetches the raw YouTube Innertube /player JSON for a given video ID and
+ * Fetches the raw YouTube Innertube /player JSON for a given video and
  * pretty-prints the full response. Use this to verify that our
- * `YouTubePlayerResponse` types in `src/types.ts` still match reality,
+ * `YouTubePlayerResponse` types in the scraper still match reality,
  * or to discover new fields whenever YouTube changes their API.
  *
+ * The requests go through the scraper's own inspector, so this shows exactly
+ * what the real transcript pipeline receives.
+ *
  * Usage:
- *   bun run scripts/inspect-player-response.ts <videoId>
- *   bun run scripts/inspect-player-response.ts dQw4w9WgXcQ
+ *   bun run inspect <video-id-or-url>
+ *   bun run inspect dQw4w9WgXcQ
  *
  * Optional flags:
  *   --captions-only   Print only the captions subtree (smaller output)
  */
 
 import type { YouTubePlayerResponse } from '@youtube-transcript/scraper';
-
-const DEFAULT_USER_AGENT =
-	'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36';
+import { inspectPlayerResponseDebug } from '@youtube-transcript/scraper';
 
 const args = process.argv.slice(2);
 
 if (args.length === 0 || args[0] === '--help' || args[0] === '-h') {
 	console.log(`
-Usage: bun run scripts/inspect-player-response.ts <videoId> [options]
+Usage: bun run inspect <video-id-or-url> [options]
 
 Options:
   --captions-only   Print only the captions subtree
   --help, -h        Show this help
 
 Example:
-  bun run scripts/inspect-player-response.ts dQw4w9WgXcQ
-  bun run scripts/inspect-player-response.ts dQw4w9WgXcQ --captions-only
+  bun run inspect dQw4w9WgXcQ
+  bun run inspect dQw4w9WgXcQ --captions-only
 `);
 	process.exit(0);
 }
@@ -44,74 +45,34 @@ if (!videoId) {
 	process.exit(1);
 }
 
-// ── Step 1: Fetch watch page to extract the Innertube API key ────────────────
-console.log(`\n[1/3] Fetching watch page for video: ${videoId}`);
-const watchUrl = `https://www.youtube.com/watch?v=${videoId}`;
-
-const watchRes = await fetch(watchUrl, {
-	headers: { 'User-Agent': DEFAULT_USER_AGENT },
+// ── Steps 1-3: Resolve the ID, extract the API key, call /player ─────────────
+console.log(`\nInspecting video: ${videoId}`);
+const inspection = await inspectPlayerResponseDebug(videoId, undefined, {
+	includeRawData: true,
 });
 
-if (!watchRes.ok) {
-	console.error(
-		`Watch page request failed: ${watchRes.status} ${watchRes.statusText}`,
-	);
-	process.exit(1);
-}
-
-const watchBody = await watchRes.text();
-
-if (watchBody.includes('class="g-recaptcha"')) {
-	console.error(
-		'Rate-limited by YouTube (recaptcha detected). Try again later.',
-	);
-	process.exit(1);
-}
-
-const apiKeyMatch =
-	watchBody.match(/"INNERTUBE_API_KEY":"([^"]+)"/) ||
-	watchBody.match(/INNERTUBE_API_KEY\\":\\"([^"]+)\\"/);
-
-if (!apiKeyMatch) {
-	console.error('Could not extract INNERTUBE_API_KEY from the watch page.');
-	process.exit(1);
-}
-
-const apiKey = apiKeyMatch[1];
-console.log(`[2/3] Extracted API key: ${apiKey}`);
-
-// ── Step 2: Call the Innertube /player endpoint ───────────────────────────────
-const playerUrl = `https://www.youtube.com/youtubei/v1/player?key=${apiKey}`;
-const playerBody = {
-	context: {
-		client: {
-			clientName: 'ANDROID',
-			clientVersion: '20.10.38',
-		},
-	},
-	videoId,
-};
-
-console.log(`[3/3] Calling Innertube player endpoint…\n`);
-const playerRes = await fetch(playerUrl, {
-	method: 'POST',
-	headers: {
-		'Content-Type': 'application/json',
-		'User-Agent': DEFAULT_USER_AGENT,
-	},
-	body: JSON.stringify(playerBody),
+const { steps } = inspection.debug;
+steps.forEach(({ step, status, details }, index) => {
+	const marker = status === 'success' ? '✓' : '✗';
+	console.log(`[${index + 1}/3] ${marker} ${step}`);
+	if (status === 'error') {
+		console.error(`      ${String(details.error)}`);
+	}
 });
 
-if (!playerRes.ok) {
-	console.error(
-		`Player request failed: ${playerRes.status} ${playerRes.statusText}`,
-	);
+if (inspection.error) {
 	process.exit(1);
 }
 
-const playerJson = (await playerRes.json()) as YouTubePlayerResponse;
+console.log(
+	`      API key: ${inspection.debug.watchPageHtml?.apiKeySnippet ?? '(unknown)'}\n`,
+);
 
-// ── Step 3: Print results ─────────────────────────────────────────────────────
+// Present whenever no step failed, because includeRawData is set.
+const playerJson = inspection.debug.playerResponse
+	?.content as YouTubePlayerResponse;
+
+// ── Step 4: Print results ─────────────────────────────────────────────────────
 
 if (captionsOnly) {
 	const tracklist =
@@ -133,7 +94,7 @@ if (captionsOnly) {
 	console.log(JSON.stringify(playerJson, null, 2));
 }
 
-// ── Step 4: Type-check our model against the actual shape ────────────────────
+// ── Step 5: Type-check our model against the actual shape ────────────────────
 // These checks serve as a smoke-test: if the key paths are missing, surface it.
 console.log(
 	'\n── Type model smoke check ──────────────────────────────────────',
