@@ -45,20 +45,3 @@ export class Storage {
 		await GM_setValue(STORAGE_KEY, JSON.stringify([...this.copiedIds]));
 	}
 }
-
-// Legacy exports for backward compatibility during migration
-let instance: Storage | null = null;
-
-export async function initStorage(): Promise<void> {
-	instance = await Storage.init();
-}
-
-export function hasCopied(videoId: string): boolean {
-	if (!instance) throw new Error('Storage not initialized');
-	return instance.hasCopied(videoId);
-}
-
-export async function markCopied(videoId: string): Promise<void> {
-	if (!instance) throw new Error('Storage not initialized');
-	await instance.markCopied(videoId);
-}
