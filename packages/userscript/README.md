@@ -35,11 +35,11 @@ Run from the root of the monorepo:
 bun run build:userscript
 ```
 This builds and outputs a single file:
-`packages/userscript/dist/youtube-copy-transcript.user.js`
+`packages/userscript/dist/@youtube-transcript/userscript.user.js`
 
 **Installation:**
 1. Open Tampermonkey in your browser.
-2. Create a new script, copy the entire contents of `youtube-copy-transcript.user.js`, and paste it in.
+2. Create a new script, copy the entire contents of `userscript.user.js`, and paste it in.
 3. Save the script.
 
 ### 2. Development Mode

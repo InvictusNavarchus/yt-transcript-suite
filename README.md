@@ -82,7 +82,7 @@ Execute these commands from the root directory:
   bun run build:userscript
   ```
 
-  _(Produces output inside `packages/userscript/dist/youtube-copy-transcript.user.js` for installation in Tampermonkey/Violentmonkey)_
+  _(Produces output inside `packages/userscript/dist/@youtube-transcript/userscript.user.js` for installation in Tampermonkey/Violentmonkey)_
 
 ### Using CLI & Inspection Tools
 
