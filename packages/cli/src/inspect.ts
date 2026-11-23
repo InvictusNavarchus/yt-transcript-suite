@@ -12,7 +12,6 @@
  *
  * Optional flags:
  *   --captions-only   Print only the captions subtree (smaller output)
- *   --http            Use HTTP instead of HTTPS
  */
 
 import type { YouTubePlayerResponse } from '@youtube-transcript/scraper';
@@ -28,7 +27,6 @@ Usage: bun run scripts/inspect-player-response.ts <videoId> [options]
 
 Options:
   --captions-only   Print only the captions subtree
-  --http            Use HTTP instead of HTTPS
   --help, -h        Show this help
 
 Example:

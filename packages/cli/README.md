@@ -51,7 +51,6 @@ bun run inspect <videoId> [options]
 #### Options:
 
 - **`--captions-only`**: Print only the captions subtree (significantly smaller output).
-- **`--http`**: Use HTTP instead of HTTPS.
 
 #### Example:
 
