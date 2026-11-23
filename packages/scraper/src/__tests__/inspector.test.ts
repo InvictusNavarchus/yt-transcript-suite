@@ -103,6 +103,20 @@ describe('inspectPlayerResponseDebug', () => {
 		expect(result.debug.playerResponse?.content).toBeDefined();
 	});
 
+	it('should capture watch page failures such as recaptcha', async () => {
+		mockWatchPage(loadFixture('watch-recaptcha.html'));
+
+		const result = await inspectPlayerResponseDebug(VIDEO_ID);
+
+		expect(result.playabilityStatus).toBe('ERROR');
+		expect(result.debug.steps).toHaveLength(2);
+		expect(result.debug.steps[1].status).toBe('error');
+		expect(String(result.debug.steps[1].details.error)).toMatch(
+			/too many requests/i,
+		);
+		expect(result.debug.watchPageHtml?.apiKeyFound).toBe(false);
+	});
+
 	it('should capture step failures', async () => {
 		mockWatchPage();
 		nock('https://www.youtube.com')

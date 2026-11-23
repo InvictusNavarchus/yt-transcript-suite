@@ -1,11 +1,5 @@
-import { DEFAULT_USER_AGENT } from '../constants';
-import {
-	YoutubeTranscriptNotAvailableError,
-	YoutubeTranscriptTooManyRequestError,
-	YoutubeTranscriptVideoUnavailableError,
-} from '../errors';
 import type { TranscriptConfig, YouTubePlayerResponse } from '../types';
-import { defaultFetch, retrieveVideoId } from '../utils';
+import { retrieveVideoId } from '../utils';
 import { fetchApiKey, fetchPlayerResponse } from './youtube-api';
 
 export interface PlayerInspectionResult {
@@ -173,56 +167,26 @@ export async function inspectPlayerResponseDebug(
 		}
 
 		// Step 2: Fetch watch page and extract API key
-		let apiKey: string | null = null;
+		let apiKey: string;
 		try {
-			const userAgent = config?.userAgent ?? DEFAULT_USER_AGENT;
-			const watchUrl = `https://www.youtube.com/watch?v=${identifier}`;
+			const watchPage = await fetchApiKey(identifier, config);
+			apiKey = watchPage.apiKey;
+			// fetchApiKey throws on a recaptcha page, so a successful fetch never has one.
+			const hasRecaptcha = false;
 
-			const watchRes = config?.videoFetch
-				? await config.videoFetch({
-						url: watchUrl,
-						lang: config?.lang,
-						userAgent,
-					})
-				: await defaultFetch({
-						url: watchUrl,
-						lang: config?.lang,
-						userAgent,
-					});
-
-			if (!watchRes.ok) {
-				throw new YoutubeTranscriptVideoUnavailableError(identifier);
-			}
-
-			const watchBody = await watchRes.text();
-			const hasRecaptcha = watchBody.includes('class="g-recaptcha"');
-
-			if (hasRecaptcha) {
-				throw new YoutubeTranscriptTooManyRequestError();
-			}
-
-			const apiKeyMatch =
-				watchBody.match(/"INNERTUBE_API_KEY":"([^"]+)"/) ||
-				watchBody.match(/INNERTUBE_API_KEY\\":\\"([^\\"]+)\\"/);
-
-			if (!apiKeyMatch) {
-				throw new YoutubeTranscriptNotAvailableError(identifier);
-			}
-
-			apiKey = apiKeyMatch[1];
 			watchPageHtmlInfo = {
-				size: watchBody.length,
+				size: watchPage.html.length,
 				hasRecaptcha,
 				apiKeyFound: true,
 				apiKeySnippet: `${apiKey.slice(0, 20)}...`,
-				...(options?.includeRawData && { content: watchBody }),
+				...(options?.includeRawData && { content: watchPage.html }),
 			};
 
 			steps.push({
 				step: 'Fetch Watch Page & Extract API Key',
 				status: 'success',
 				details: {
-					htmlSize: watchBody.length,
+					htmlSize: watchPage.html.length,
 					hasRecaptcha,
 					apiKeyExtracted: true,
 				},
@@ -247,10 +211,6 @@ export async function inspectPlayerResponseDebug(
 		// Step 3: Fetch player response
 		let playerJson: YouTubePlayerResponse;
 		try {
-			if (!apiKey) {
-				throw new Error('API key not found');
-			}
-
 			playerJson = await fetchPlayerResponse(identifier, apiKey, config);
 
 			const tracklist =
