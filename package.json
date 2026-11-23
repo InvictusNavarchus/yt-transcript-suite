@@ -16,7 +16,6 @@
 		"inspect": "bun run --filter '@youtube-transcript/cli' inspect",
 		"dev:server": "bun run --filter '@youtube-transcript/server' dev",
 		"dev:userscript": "bun run --filter '@youtube-transcript/userscript' dev",
-		"build:scraper": "bun run --filter '@youtube-transcript/scraper' build",
 		"build:userscript": "bun run --filter '@youtube-transcript/userscript' build",
 		"typecheck": "bun run --filter '*' typecheck",
 		"test": "bun run --filter '@youtube-transcript/scraper' test",

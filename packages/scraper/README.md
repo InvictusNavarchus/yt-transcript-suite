@@ -1,8 +1,8 @@
 # @youtube-transcript/scraper
 
-A JavaScript library to fetch transcripts from YouTube videos. Designed for edge environments like Cloudflare Workers, Vercel Edge, Deno, and Bun.
+The internal TypeScript library that fetches transcripts from YouTube videos. The server and CLI packages import it directly from source, so it has no build step and is not published.
 
-**Note:** This project was originally forked from [https://github.com/ericmmartin/youtube-transcript-plus](https://github.com/ericmmartin/youtube-transcript-plus) (which only works in Node.js environments) and restructured as a TypeScript package inside this monorepo. It removes Node-specific modules (like `fs`, `path`) to run perfectly in any JS environment.
+**Note:** This project was originally forked from [https://github.com/ericmmartin/youtube-transcript-plus](https://github.com/ericmmartin/youtube-transcript-plus) and restructured as a TypeScript package inside this monorepo.
 
 This package uses YouTube's unofficial API, so it may break if YouTube changes its internal structure.
 
@@ -13,11 +13,6 @@ Within the monorepo, reference it as a workspace dependency:
 "dependencies": {
   "@youtube-transcript/scraper": "workspace:*"
 }
-```
-
-If publishing to npm:
-```bash
-$ bun add @youtube-transcript/scraper
 ```
 
 ## Usage
