@@ -19,8 +19,10 @@
 		"build:userscript": "bun run --filter '@youtube-transcript/userscript' build",
 		"typecheck": "bun run --filter '*' typecheck",
 		"test": "bun run --filter '@youtube-transcript/scraper' test",
-		"format": "bunx @biomejs/biome format --write .",
-		"lint": "bunx @biomejs/biome lint .",
+		"format": "biome format --write",
+		"lint": "biome lint",
+		"check": "biome check",
+		"check:fix": "biome check --write",
 		"prepare": "lefthook install"
 	},
 	"devDependencies": {
