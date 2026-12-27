@@ -11,6 +11,7 @@ for detection limits, regional language tags, and unavailable-language errors.
 ## Why this exists
 
 YouTube strictly rate-limits or blocks non-residential IP addresses (like those of Cloudflare Workers, AWS, or other cloud edge hosting). To reliably download transcripts, this project uses a client-side architecture:
+
 1. **Userscript**: Runs in the browser and injects a "Transcript" button on YouTube videos.
 2. **Local HTTP Server**: A background process listening on `localhost:3456`. When you click the userscript button, it sends the video ID to this server, which scrapes the transcript using your residential IP address and returns it.
 
@@ -30,6 +31,7 @@ YouTube strictly rate-limits or blocks non-residential IP addresses (like those 
 ### 1. Install Dependencies
 
 Run from the root directory:
+
 ```bash
 bun install
 ```
@@ -37,6 +39,7 @@ bun install
 ### 2. Configure Environment Variables
 
 This step is optional -- the server runs on port 3456 without authentication if no `.env` exists. To change either, copy the example and **edit it**:
+
 ```bash
 cp .env.example .env
 ```
@@ -47,6 +50,7 @@ _(If you do define a `SERVER_API_KEY`, you should also create `packages/userscri
 ### 3. Autostart the Server (Optional)
 
 The server has to be running for the userscript to work. To have it start automatically at login instead of launching it by hand every boot:
+
 ```bash
 ./install.sh
 ```

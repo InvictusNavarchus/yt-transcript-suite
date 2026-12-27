@@ -31,6 +31,7 @@ If you configured a `SERVER_API_KEY` on your local server, you must provide it t
 ### 1. Build for Production
 
 Run from the root of the monorepo:
+
 ```bash
 bun run build:userscript
 ```
@@ -38,6 +39,7 @@ This builds and outputs a single file:
 `packages/userscript/dist/@youtube-transcript/userscript.user.js`
 
 **Installation:**
+
 1. Open Tampermonkey in your browser.
 2. Create a new script, copy the entire contents of `userscript.user.js`, and paste it in.
 3. Save the script.
@@ -45,6 +47,7 @@ This builds and outputs a single file:
 ### 2. Development Mode
 
 To develop and see changes instantly without rebuilding:
+
 1. Start the Vite development script from the root:
 
    ```bash

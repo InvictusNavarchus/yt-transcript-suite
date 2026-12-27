@@ -9,6 +9,7 @@ Because YouTube rate-limits and blocks non-residential IP ranges (like Cloudflar
 ### 1. Configuration
 
 Create a `.env` file in the root of the monorepo (or copy from `.env.example`):
+
 ```ini
 PORT=3456
 SERVER_API_KEY=your_secure_api_key_here
@@ -17,6 +18,7 @@ SERVER_API_KEY=your_secure_api_key_here
 ### 2. Commands
 
 Run these commands from the monorepo root:
+
 - **Start Server (Development with Hot Reload):**
 
   ```bash
@@ -31,6 +33,7 @@ Run these commands from the monorepo root:
 ### 3. Autostart (systemd user service)
 
 Rather than starting the server by hand after every boot, install it as a systemd user service from the monorepo root:
+
 ```bash
 ./install.sh              # install, enable at login, and start
 ./install.sh --uninstall  # stop, disable, and remove
@@ -86,6 +89,7 @@ Fetches and formats a YouTube transcript.
 #### Error Response (`502 Bad Gateway`)
 
 Returned if YouTube returns an error (e.g. video unavailable, transcripts disabled, or rate-limited):
+
 ```json
 {
 	"error": "Transcripts are disabled for this video: dQw4w9WgXcQ"

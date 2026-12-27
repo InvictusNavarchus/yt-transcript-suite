@@ -9,6 +9,7 @@ This package uses YouTube's unofficial API, so it may break if YouTube changes i
 ## Installation
 
 Within the monorepo, reference it as a workspace dependency:
+
 ```json
 "dependencies": {
   "@youtube-transcript/scraper": "workspace:*"
