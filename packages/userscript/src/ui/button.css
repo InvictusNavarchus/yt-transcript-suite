@@ -126,6 +126,15 @@ html[dark] .yt-transcript-btn {
 	align-self: flex-start;
 }
 
+/* ── Watch page: beside Subscribe, sized to match it ── */
+.yt-transcript-btn--current {
+	height: 36px;
+	margin: 0 0 0 8px;
+	padding: 0 16px;
+	font-size: 14px;
+	align-self: center;
+}
+
 /* ── Shimmer sweep on fetching ── */
 .yt-transcript-btn[data-state="fetching"]::after {
 	content: "";

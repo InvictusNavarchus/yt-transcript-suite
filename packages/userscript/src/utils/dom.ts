@@ -33,6 +33,58 @@ function isWatchPage(): boolean {
 	return window.location.pathname === '/watch';
 }
 
+/** Point an existing button at the video it now sits beside. */
+function syncButton(
+	btn: HTMLButtonElement,
+	videoId: string,
+	storage: Storage,
+): void {
+	const expectedState = storage.hasCopied(videoId) ? 'copied' : 'idle';
+	if (btn.getAttribute('data-video-id') !== videoId) {
+		btn.setAttribute('data-video-id', videoId);
+		setButtonState(btn, expectedState);
+		return;
+	}
+
+	// Same video, but it may have been copied through another button
+	const currentState = btn.getAttribute('data-state');
+	if (
+		(currentState === 'idle' || currentState === 'copied') &&
+		currentState !== expectedState
+	) {
+		setButtonState(btn, expectedState);
+	}
+}
+
+// ─── WATCH PAGE (/watch — the video being watched) ───────────────────────────
+
+const WATCH_OWNER_ROW = 'ytd-watch-metadata #owner';
+
+function injectCurrentVideo(storage: Storage): void {
+	if (!isWatchPage()) return;
+
+	// The URL is the only reliable source here: links inside the metadata
+	// block can point to other videos.
+	const videoId = new URLSearchParams(window.location.search).get('v');
+	const ownerRow = document.querySelector(WATCH_OWNER_ROW);
+	if (!videoId || !ownerRow) return;
+
+	const existing =
+		ownerRow.querySelector<HTMLButtonElement>('.yt-transcript-btn');
+	if (existing) {
+		syncButton(existing, videoId, storage);
+		return;
+	}
+
+	const btn = createButton(
+		videoId,
+		storage,
+		storage.hasCopied(videoId) ? 'copied' : 'idle',
+	);
+	btn.classList.add('yt-transcript-btn--current');
+	ownerRow.appendChild(btn);
+}
+
 // ─── WATCH PAGE (/watch — sidebar recommendations) ────────────────────────────
 
 const WATCH_TEXT_CONTAINER = '.ytLockupMetadataViewModelTextContainer';
@@ -94,23 +146,7 @@ export function injectIntoCard(card: Element, storage: Storage): void {
 	// Check if a button already exists in this card
 	const btn = card.querySelector<HTMLButtonElement>('.yt-transcript-btn');
 	if (btn) {
-		const currentBtnVideoId = btn.getAttribute('data-video-id');
-		if (currentBtnVideoId !== videoId) {
-			// Video ID changed, update the button!
-			btn.setAttribute('data-video-id', videoId);
-			const state = storage.hasCopied(videoId) ? 'copied' : 'idle';
-			setButtonState(btn, state);
-		} else {
-			// Video ID is correct, but sync the copied state if it changed in storage
-			const currentState = btn.getAttribute('data-state');
-			const expectedState = storage.hasCopied(videoId) ? 'copied' : 'idle';
-			if (
-				(currentState === 'idle' || currentState === 'copied') &&
-				currentState !== expectedState
-			) {
-				setButtonState(btn, expectedState);
-			}
-		}
+		syncButton(btn, videoId, storage);
 		return;
 	}
 
@@ -150,6 +186,8 @@ const CARD_SELECTORS = [
 ];
 
 export function injectAll(storage: Storage): void {
+	injectCurrentVideo(storage);
+
 	const selector = CARD_SELECTORS.join(',');
 
 	document.querySelectorAll(selector).forEach((card) => {
