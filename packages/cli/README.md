@@ -57,13 +57,3 @@ bun run inspect <video-id-or-url> [options]
 ```bash
 bun run inspect dQw4w9WgXcQ --captions-only
 ```
-
----
-
-## Developer Test Scripts
-
-These are scratch testing files located in `packages/cli/src/` that can be run directly during development:
-
-- **Manual pipeline check**: `bun --filter "@youtube-transcript/cli" run manual-test`
-- **Single video fetch check**: `bun --filter "@youtube-transcript/cli" run single-test`
-- **Metadata parser check**: `bun --filter "@youtube-transcript/cli" run test-metadata <videoId>`

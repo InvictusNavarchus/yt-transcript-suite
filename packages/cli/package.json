@@ -10,9 +10,6 @@
 	"scripts": {
 		"cli": "bun src/cli.ts",
 		"inspect": "bun src/inspect.ts",
-		"manual-test": "bun src/manual-test.ts",
-		"single-test": "bun src/single-test.ts",
-		"test-metadata": "bun src/test-metadata.ts",
 		"typecheck": "tsc --noEmit"
 	},
 	"dependencies": {

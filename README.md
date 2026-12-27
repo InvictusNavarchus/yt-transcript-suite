@@ -22,7 +22,7 @@ YouTube strictly rate-limits or blocks non-residential IP addresses (like those 
 - **`packages/scraper`**: Core library that contacts YouTube's Innertube API, fetches the caption track, and parses it (imported directly from source; no build step).
 - **`packages/server`**: Background HTTP API server that loads the scraper directly in-memory (no subprocess spawning).
 - **`packages/userscript`**: Browser userscript built using Vite and `vite-plugin-monkey`.
-- **`packages/cli`**: Command-line interfaces, tests, and debugging scripts.
+- **`packages/cli`**: Command-line interfaces for fetching transcripts and inspecting player responses.
 
 ---
 

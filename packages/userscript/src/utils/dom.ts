@@ -1,8 +1,6 @@
 import type { Storage } from '../services/storage';
 import { createButton, setButtonState } from '../ui/button';
 
-const INJECTED_ATTR = 'data-transcript-btn-injected';
-
 // ─── SHARED ───────────────────────────────────────────────────────────────────
 
 export function extractVideoId(card: Element): string | null {
@@ -89,13 +87,12 @@ function injectCurrentVideo(storage: Storage): void {
 
 const WATCH_TEXT_CONTAINER = '.ytLockupMetadataViewModelTextContainer';
 
-function injectWatchPage(metadataVM: Element, btn: HTMLButtonElement): boolean {
+function injectWatchPage(metadataVM: Element, btn: HTMLButtonElement): void {
 	const textContainer = metadataVM.querySelector(WATCH_TEXT_CONTAINER);
-	if (!textContainer) return false;
+	if (!textContainer) return;
 
 	btn.classList.add('yt-transcript-btn--stacked');
 	textContainer.appendChild(btn);
-	return true;
 }
 
 // ─── FEED / HOMEPAGE (yt-lockup-view-model outside /watch) ───────────────────
@@ -115,12 +112,8 @@ function injectFeedCard(metadataVM: Element, btn: HTMLButtonElement): void {
 
 const SEARCH_BUTTONS_SLOT = '#buttons';
 
-function injectSearchCard(card: Element, btn: HTMLButtonElement): boolean {
-	const buttonsSlot = card.querySelector(SEARCH_BUTTONS_SLOT);
-	if (!buttonsSlot) return false;
-
-	buttonsSlot.appendChild(btn);
-	return true;
+function injectSearchCard(card: Element, btn: HTMLButtonElement): void {
+	card.querySelector(SEARCH_BUTTONS_SLOT)?.appendChild(btn);
 }
 
 // ─── ORCHESTRATOR ─────────────────────────────────────────────────────────────
@@ -134,11 +127,6 @@ export function injectIntoCard(card: Element, storage: Storage): void {
 		const btn = card.querySelector('.yt-transcript-btn');
 		if (btn) {
 			btn.remove();
-		}
-		card.removeAttribute(INJECTED_ATTR);
-		const metadataVM = card.querySelector(METADATA_VM);
-		if (metadataVM) {
-			metadataVM.removeAttribute(INJECTED_ATTR);
 		}
 		return;
 	}
@@ -156,22 +144,15 @@ export function injectIntoCard(card: Element, storage: Storage): void {
 	const metadataVM = card.querySelector(METADATA_VM);
 	if (metadataVM) {
 		if (metadataVM.querySelector('.yt-transcript-btn')) return;
-		metadataVM.setAttribute(INJECTED_ATTR, '1');
 
-		let injected = false;
 		if (isWatchPage()) {
-			injected = injectWatchPage(metadataVM, newBtn);
+			injectWatchPage(metadataVM, newBtn);
 		} else {
 			injectFeedCard(metadataVM, newBtn);
-			injected = true;
 		}
-
-		if (!injected) return;
 	} else {
-		if (!injectSearchCard(card, newBtn)) return;
+		injectSearchCard(card, newBtn);
 	}
-
-	card.setAttribute(INJECTED_ATTR, '1');
 }
 
 // ─── ENTRY POINT ─────────────────────────────────────────────────────────────
