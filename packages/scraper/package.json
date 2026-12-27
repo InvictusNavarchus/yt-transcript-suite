@@ -21,7 +21,7 @@
 		"@types/bun": "catalog:",
 		"nock": "^15.0.7",
 		"typescript": "catalog:",
-		"vitest": "^4.1.12"
+		"vitest": "^5.1.2"
 	},
 	"dependencies": {
 		"entities": "^7.0.1",
