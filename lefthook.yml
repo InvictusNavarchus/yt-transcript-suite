@@ -4,6 +4,9 @@ pre-commit:
     - name: typecheck
       run: bun run typecheck
 
+    - name: build-userscript
+      run: bun run build:userscript
+
     - name: biome-format
       run: bun run check:fix --linter-enabled=false --no-errors-on-unmatched --files-ignore-unknown=true {staged_files}
       stage_fixed: true
