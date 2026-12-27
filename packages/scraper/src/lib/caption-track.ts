@@ -2,6 +2,7 @@ import {
 	YoutubeTranscriptDisabledError,
 	YoutubeTranscriptNotAvailableError,
 	YoutubeTranscriptNotAvailableLanguageError,
+	YoutubeTranscriptUnplayableError,
 } from '../errors';
 import type { CaptionTrack, YouTubePlayerResponse } from '../types';
 
@@ -19,6 +20,10 @@ export function extractCaptionTracks(
 	if (!playerJson?.captions || !tracklist) {
 		if (isPlayableOk) {
 			throw new YoutubeTranscriptDisabledError(identifier);
+		}
+		const reason = playerJson?.playabilityStatus?.reason;
+		if (reason) {
+			throw new YoutubeTranscriptUnplayableError(identifier, reason);
 		}
 		throw new YoutubeTranscriptNotAvailableError(identifier);
 	}

@@ -43,6 +43,19 @@ export class YoutubeTranscriptNotAvailableError extends Error {
 	}
 }
 
+export class YoutubeTranscriptUnplayableError extends Error {
+	public readonly videoId: string;
+	public readonly reason: string;
+
+	constructor(videoId: string, reason: string) {
+		// YouTube's reason goes first so it survives truncation in small UI.
+		super(`${reason} (video ID "${videoId}")`);
+		this.name = 'YoutubeTranscriptUnplayableError';
+		this.videoId = videoId;
+		this.reason = reason;
+	}
+}
+
 export class YoutubeTranscriptLoginRequiredError extends Error {
 	public readonly videoId: string;
 

@@ -8,6 +8,7 @@ import {
 	YoutubeTranscriptNotAvailableError,
 	YoutubeTranscriptNotAvailableLanguageError,
 	YoutubeTranscriptTooManyRequestError,
+	YoutubeTranscriptUnplayableError,
 	YoutubeTranscriptVideoUnavailableError,
 } from '../errors';
 import { fetchTranscript } from '../index';
@@ -364,6 +365,17 @@ describe('Error Handling', () => {
 		await expect(fetchTranscript(VIDEO_ID)).rejects.toThrow(
 			YoutubeTranscriptNotAvailableError,
 		);
+	});
+
+	it("should report YouTube's own reason when the video is unplayable", async () => {
+		const reason = 'Join this channel to get access to members-only content.';
+		mockWatchPage();
+		mockPlayer({ playabilityStatus: { status: 'UNPLAYABLE', reason } });
+
+		const error = await fetchTranscript(VIDEO_ID).catch((e: unknown) => e);
+		expect(error).toBeInstanceOf(YoutubeTranscriptUnplayableError);
+		expect(error).toMatchObject({ reason, videoId: VIDEO_ID });
+		expect((error as Error).message).toMatch(reason);
 	});
 
 	it('should throw YoutubeTranscriptVideoUnavailableError when watch page returns non-OK', async () => {

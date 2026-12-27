@@ -200,6 +200,7 @@ The library throws the following errors:
 - **`YoutubeTranscriptVideoUnavailableError`**: The video is unavailable or has been removed. Properties: `videoId`.
 - **`YoutubeTranscriptDisabledError`**: Transcripts are disabled for the video. Properties: `videoId`.
 - **`YoutubeTranscriptNotAvailableError`**: No transcript is available for the video. Properties: `videoId`.
+- **`YoutubeTranscriptUnplayableError`**: YouTube refuses to play the video, e.g. members-only or removed. The message starts with YouTube's own reason. Properties: `videoId`, `reason`.
 - **`YoutubeTranscriptNotAvailableLanguageError`**: The transcript is not available in the specified language. Properties: `videoId`, `lang`, `availableLangs`.
 - **`YoutubeTranscriptTooManyRequestError`**: YouTube is rate-limiting requests from your IP.
 - **`YoutubeTranscriptInvalidVideoIdError`**: The provided video ID or URL is invalid.
