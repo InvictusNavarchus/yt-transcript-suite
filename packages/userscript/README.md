@@ -10,6 +10,7 @@ When clicked, it sends a request to the local background server, receives the pl
 
 - **DOM Injection**: Automatically polls and injects buttons into YouTube's dynamic custom elements (video feeds, search results, and watch sidebar).
 - **Local Copy History**: Remembers which videos you have already copied, rendering a green dot indicator next to the button.
+- **Readable errors**: Shows the server's error message on the button, with the full text on hover. It stays until you click to retry.
 - **Background API calls**: Employs `GM_xmlhttpRequest` to request transcripts from `localhost:3456` without CORS issues.
 
 ---

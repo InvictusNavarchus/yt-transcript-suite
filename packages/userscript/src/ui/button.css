@@ -78,6 +78,21 @@
 	pointer-events: auto;
 }
 
+/* Server messages are full sentences; the tooltip carries the whole text.
+   The sidebar column is narrower than the label limit, hence the 100% cap. */
+.yt-transcript-btn[data-state="error"] {
+	box-sizing: border-box;
+	max-width: 100%;
+}
+
+.yt-transcript-btn[data-state="error"] .btn-label {
+	min-width: 0;
+	max-width: 140px;
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+
 /* ── Watch page sidebar: full-width row below title/channel/views ── */
 .yt-transcript-btn--stacked {
 	margin-left: 0;

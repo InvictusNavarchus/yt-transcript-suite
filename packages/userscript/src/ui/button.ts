@@ -61,7 +61,7 @@ export function setButtonState(
 			iconSlot.appendChild(makeErrorIcon());
 			label.textContent = errorMsg ?? 'Error';
 			dot.style.display = 'none';
-			btn.title = errorMsg ?? 'Failed to fetch transcript';
+			btn.title = `${errorMsg ?? 'Failed to fetch transcript'}\n\nClick to retry.`;
 			break;
 	}
 }
@@ -79,16 +79,19 @@ async function handleClick(
 
 	const result = await copyTranscript(videoId, storage);
 
+	// YouTube recycles cards, so the button may belong to another video by now.
+	// An error has no reset timer and would stay on the wrong video.
+	const isStale = () => btn.getAttribute('data-video-id') !== videoId;
+	if (isStale()) return;
+
 	if (result.ok) {
 		setButtonState(btn, 'success');
 		setTimeout(() => {
-			setButtonState(btn, 'copied');
+			if (!isStale()) setButtonState(btn, 'copied');
 		}, SUCCESS_RESET_MS);
 	} else {
+		// Stays until the next click, so there is time to read the reason.
 		setButtonState(btn, 'error', result.reason);
-		setTimeout(() => {
-			setButtonState(btn, 'idle');
-		}, SUCCESS_RESET_MS);
 	}
 }
 

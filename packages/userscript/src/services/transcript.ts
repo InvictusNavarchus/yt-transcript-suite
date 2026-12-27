@@ -16,6 +16,12 @@ function isTranscriptResponse(data: unknown): data is TranscriptResponse {
 	);
 }
 
+function getServerError(data: unknown): string | undefined {
+	if (typeof data !== 'object' || data === null) return undefined;
+	const { error } = data as Record<string, unknown>;
+	return typeof error === 'string' && error ? error : undefined;
+}
+
 export function fetchTranscript(videoId: string): Promise<string> {
 	const url = `${TRANSCRIPT_ENDPOINT}?videoId=${encodeURIComponent(videoId)}`;
 
@@ -30,14 +36,16 @@ export function fetchTranscript(videoId: string): Promise<string> {
 					if (isTranscriptResponse(data)) {
 						resolve(data.transcript);
 					} else {
-						reject(new Error('Invalid response'));
+						reject(new Error(getServerError(data) ?? 'Invalid response'));
 					}
 				} catch {
 					reject(new Error('Parse error'));
 				}
 			},
 			onerror() {
-				reject(new Error('Network error'));
+				reject(
+					new Error("Can't reach the local transcript server. Is it running?"),
+				);
 			},
 			ontimeout() {
 				reject(new Error('Timeout'));
