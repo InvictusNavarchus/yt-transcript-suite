@@ -1,3 +1,4 @@
+import { GM_info } from '$';
 import { copyTranscript } from '../services/copyTranscript';
 import type { Storage } from '../services/storage';
 import {
@@ -10,6 +11,10 @@ import {
 export type ButtonState = 'idle' | 'fetching' | 'success' | 'copied' | 'error';
 
 const SUCCESS_RESET_MS = 3000;
+
+// Shown in the tooltip: the only place that proves which version a tab runs.
+// An open tab keeps the old script after an update until it is reloaded.
+const VERSION_LABEL = `(v${GM_info.script.version})`;
 
 // ─── STATE MACHINE ────────────────────────────────────────────────────────────
 
@@ -33,7 +38,7 @@ export function setButtonState(
 			iconSlot.appendChild(makeClipboardIcon());
 			label.textContent = 'Transcript';
 			dot.style.display = 'none';
-			btn.title = 'Copy transcript';
+			btn.title = `Copy transcript ${VERSION_LABEL}`;
 			break;
 
 		case 'fetching':
@@ -54,7 +59,7 @@ export function setButtonState(
 			iconSlot.appendChild(makeClipboardIcon());
 			label.textContent = 'Transcript';
 			dot.style.display = 'inline-block';
-			btn.title = 'Transcript already copied — click to copy again';
+			btn.title = `Transcript already copied — click to copy again ${VERSION_LABEL}`;
 			break;
 
 		case 'error':
