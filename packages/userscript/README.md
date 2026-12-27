@@ -11,11 +11,13 @@ When clicked, it sends a request to the local background server, receives the pl
 - **DOM Injection**: Automatically polls and injects buttons into YouTube's dynamic custom elements (video feeds, search results, the watch sidebar, and the current video).
 - **Local Copy History**: Remembers which videos you have already copied, rendering a green dot indicator next to the button.
 - **Readable errors**: Shows the server's error message on the button, with the full text on hover. It stays until you click to retry.
-- **Background API calls**: Employs `GM_xmlhttpRequest` to request transcripts from `localhost:3456` without CORS issues.
+- **Background API calls**: Employs `GM_xmlhttpRequest` to request transcripts from the local server without CORS issues.
 
 ---
 
 ## Configuration
+
+The script calls the local server on the `PORT` set in the root `.env` (default `3456`). The port is fixed at build time, so rebuild and reinstall the script after changing it.
 
 If you configured a `SERVER_API_KEY` on your local server, you must provide it to the userscript at build time:
 

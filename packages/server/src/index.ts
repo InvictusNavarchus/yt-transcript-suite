@@ -36,7 +36,7 @@ const server = Bun.serve({
 	// Loopback only. Bun defaults to 0.0.0.0, which published the
 	// unauthenticated /transcript endpoint to the whole LAN — anyone on the
 	// network could pull transcripts through this machine's residential IP.
-	// The only client is the userscript, which hardcodes http://localhost:3456.
+	// The only client is the userscript, which always calls localhost.
 	hostname: '127.0.0.1',
 	idleTimeout: 60, // transcripts can take a moment
 

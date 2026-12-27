@@ -45,6 +45,8 @@ cp .env.example .env
 ```
 > **Important:** `.env.example` ships `SERVER_API_KEY=your_secure_api_key_here` as a placeholder. Copying it unedited does not leave auth disabled -- it makes the server require that literal string, so every userscript request comes back `401`. Either set a real key or delete the line entirely.
 
+_(If you change `PORT`, rebuild and reinstall the userscript: it reads the port at build time.)_
+
 _(If you do define a `SERVER_API_KEY`, you should also create `packages/userscript/.env` containing `VITE_TRANSCRIPT_API_KEY=your_key`)_
 
 ### 3. Autostart the Server (Optional)

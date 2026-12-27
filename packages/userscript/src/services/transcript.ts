@@ -1,6 +1,6 @@
 import { GM_xmlhttpRequest } from '$';
 
-const TRANSCRIPT_ENDPOINT = 'http://localhost:3456/transcript';
+const TRANSCRIPT_ENDPOINT = `${__SERVER_ORIGIN__}/transcript`;
 const API_KEY = import.meta.env.VITE_TRANSCRIPT_API_KEY as string;
 
 interface TranscriptResponse {
