@@ -12,8 +12,8 @@
 		"@types/node": "^26.6.12"
 	},
 	"scripts": {
-		"cli": "bun run --filter '@youtube-transcript/cli' cli",
-		"inspect": "bun run --filter '@youtube-transcript/cli' inspect",
+		"cli": "bun --cwd packages/cli src/cli.ts",
+		"inspect": "bun --cwd packages/cli src/inspect.ts",
 		"dev:server": "bun run --filter '@youtube-transcript/server' dev",
 		"dev:userscript": "bun run --filter '@youtube-transcript/userscript' dev",
 		"build:userscript": "bun run --filter '@youtube-transcript/userscript' build",
