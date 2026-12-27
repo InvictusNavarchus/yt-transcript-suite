@@ -95,3 +95,9 @@ Returned if YouTube returns an error (e.g. video unavailable, transcripts disabl
 	"error": "Transcripts are disabled for this video: dQw4w9WgXcQ"
 }
 ```
+
+### `GET /userscript.user.js`
+
+Serves the built userscript so that Tampermonkey or Violentmonkey can install it from a URL. Run `bun run build:userscript` first; until then it returns `404`.
+
+It returns `403` when `SERVER_API_KEY` is set, because the built script contains the key. In that case, install the file from `packages/userscript/dist` by hand.

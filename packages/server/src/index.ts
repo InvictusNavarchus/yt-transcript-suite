@@ -3,6 +3,10 @@ import { fetchTranscript } from '@youtube-transcript/scraper';
 const API_KEY = process.env.SERVER_API_KEY;
 const PORT = Number(process.env.PORT ?? 3456);
 
+// Build output of packages/userscript. Read by path, never imported: the
+// transcript endpoint must keep working when the script has not been built.
+const USERSCRIPT_PATH = `${import.meta.dir}/../../userscript/dist/@youtube-transcript/userscript.user.js`;
+
 // ─── Auth ─────────────────────────────────────────────────────────────────────
 
 function isAuthorized(req: Request): boolean {
@@ -76,6 +80,36 @@ const server = Bun.serve({
 				}
 			},
 		},
+
+		// Userscript managers offer to install any URL ending in .user.js, and
+		// poll the same URL for updates.
+		'/userscript.user.js': {
+			GET: async () => {
+				// The build embeds the API key, and a manager's update check cannot
+				// send one, so serving it would hand the key to any caller.
+				if (API_KEY) {
+					return jsonError(
+						'Not served while SERVER_API_KEY is set, because the built userscript contains the key. Install it from packages/userscript/dist instead.',
+						403,
+					);
+				}
+
+				const script = Bun.file(USERSCRIPT_PATH);
+				if (!(await script.exists())) {
+					return jsonError(
+						'The userscript is not built yet. Run: bun run build:userscript',
+						404,
+					);
+				}
+
+				return new Response(script, {
+					headers: {
+						'Content-Type': 'text/javascript; charset=utf-8',
+						'Cache-Control': 'no-cache',
+					},
+				});
+			},
+		},
 	},
 
 	// Fallback
@@ -84,7 +118,7 @@ const server = Bun.serve({
 		return Response.json(
 			{
 				error: 'Not found',
-				hint: 'GET /transcript?videoId=<id-or-url>',
+				hint: 'GET /transcript?videoId=<id-or-url> or GET /userscript.user.js',
 			},
 			{ status: 404 },
 		);
