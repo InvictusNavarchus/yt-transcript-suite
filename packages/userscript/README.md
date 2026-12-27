@@ -44,13 +44,13 @@ This builds and outputs a single file:
 
 **Installation:**
 
-With the local server running, open <http://localhost:3456/userscript.user.js> (use your own `PORT` if you changed it) and confirm the install in Tampermonkey or Violentmonkey.
+With the local server running, open <http://localhost:3456> (use your own `PORT` if you changed it), click **Install or update**, and confirm in Tampermonkey or Violentmonkey.
 
 If you set a `SERVER_API_KEY`, the server refuses to serve the script because it contains the key. Paste the contents of the built file into a new script instead.
 
 **Updating:**
 
-Rebuild, then open the same URL again. The script also carries that URL as its `@updateURL` and `@downloadURL`, so the manager can check for updates itself. It only sees an update when `@version` rises, so bump `version` in this package's `package.json` with each change. A commit hook checks this.
+Rebuild, install again from the same page, and reload any open YouTube tabs. The script also names `/userscript.user.js` as its `@updateURL` and `@downloadURL`, so the manager can check for updates itself. It only sees an update when `@version` rises, so bump `version` in this package's `package.json` with each change. A commit hook checks this.
 
 ### 2. Development Mode
 

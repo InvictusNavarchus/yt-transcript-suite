@@ -199,15 +199,8 @@ printf '  Remove:  %s/install.sh --uninstall\n' "$REPO_ROOT"
 printf '\n'
 printf '  Listening on http://localhost:%s/transcript\n' "$PORT"
 printf '\n'
-# Same condition as the server: with a key set it refuses to serve the script,
-# because the build contains that key.
-if [[ -f "$ENV_FILE" ]] && grep -qE '^[[:space:]]*(export[[:space:]]+)?SERVER_API_KEY[[:space:]]*=[[:space:]]*[^[:space:]#]' "$ENV_FILE"; then
-    printf '  %sUserscript:%s paste this file into your userscript manager:\n' "$B" "$N"
-    printf '    %s\n' "$REPO_ROOT/packages/userscript/dist/@youtube-transcript/userscript.user.js"
-else
-    printf '  %sUserscript:%s open this in your browser to install or update it:\n' "$B" "$N"
-    printf '    http://localhost:%s/userscript.user.js\n' "$PORT"
-fi
+printf '  %sUserscript:%s open this in your browser to install or update it:\n' "$B" "$N"
+printf '    http://localhost:%s\n' "$PORT"
 printf '\n'
 printf '%sHacking on the server?%s Stop the service first -- it holds :%s, so\n' "$Y" "$N" "$PORT"
 printf "  'bun run dev:server' would fail to bind while it is running.\n"

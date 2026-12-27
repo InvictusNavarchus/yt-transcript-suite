@@ -1,4 +1,5 @@
 import { fetchTranscript } from '@youtube-transcript/scraper';
+import { renderInstallPage } from './install-page';
 
 const API_KEY = process.env.SERVER_API_KEY;
 const PORT = Number(process.env.PORT ?? 3456);
@@ -31,6 +32,34 @@ function extractVideoId(raw: string): string {
 
 function jsonError(message: string, status: number): Response {
 	return Response.json({ error: message }, { status });
+}
+
+type Userscript =
+	| { ok: true; file: Bun.BunFile }
+	| { ok: false; reason: string; status: number };
+
+async function findUserscript(): Promise<Userscript> {
+	// The build embeds the API key, and a manager's update check cannot send
+	// one, so serving it would hand the key to any caller.
+	if (API_KEY) {
+		return {
+			ok: false,
+			reason:
+				'Not served while SERVER_API_KEY is set, because the built userscript contains the key. Paste the file from packages/userscript/dist into your userscript manager instead.',
+			status: 403,
+		};
+	}
+
+	const file = Bun.file(USERSCRIPT_PATH);
+	if (!(await file.exists())) {
+		return {
+			ok: false,
+			reason: 'The userscript is not built yet. Run: bun run build:userscript',
+			status: 404,
+		};
+	}
+
+	return { ok: true, file };
 }
 
 // ─── Server ───────────────────────────────────────────────────────────────────
@@ -81,28 +110,39 @@ const server = Bun.serve({
 			},
 		},
 
+		'/': {
+			GET: async () => {
+				const script = await findUserscript();
+				const html = renderInstallPage(
+					script.ok
+						? {
+								available: true,
+								// Read from the build, so it is the version on offer.
+								version:
+									(await script.file.text()).match(
+										/^\/\/ @version\s+(\S+)/m,
+									)?.[1] ?? 'unknown',
+							}
+						: { available: false, reason: script.reason },
+				);
+				return new Response(html, {
+					status: script.ok ? 200 : script.status,
+					headers: {
+						'Content-Type': 'text/html; charset=utf-8',
+						'Cache-Control': 'no-cache',
+					},
+				});
+			},
+		},
+
 		// Userscript managers offer to install any URL ending in .user.js, and
 		// poll the same URL for updates.
 		'/userscript.user.js': {
 			GET: async () => {
-				// The build embeds the API key, and a manager's update check cannot
-				// send one, so serving it would hand the key to any caller.
-				if (API_KEY) {
-					return jsonError(
-						'Not served while SERVER_API_KEY is set, because the built userscript contains the key. Install it from packages/userscript/dist instead.',
-						403,
-					);
-				}
+				const script = await findUserscript();
+				if (!script.ok) return jsonError(script.reason, script.status);
 
-				const script = Bun.file(USERSCRIPT_PATH);
-				if (!(await script.exists())) {
-					return jsonError(
-						'The userscript is not built yet. Run: bun run build:userscript',
-						404,
-					);
-				}
-
-				return new Response(script, {
+				return new Response(script.file, {
 					headers: {
 						'Content-Type': 'text/javascript; charset=utf-8',
 						'Cache-Control': 'no-cache',
@@ -118,7 +158,7 @@ const server = Bun.serve({
 		return Response.json(
 			{
 				error: 'Not found',
-				hint: 'GET /transcript?videoId=<id-or-url> or GET /userscript.user.js',
+				hint: 'GET /transcript?videoId=<id-or-url>, or open / to install the userscript',
 			},
 			{ status: 404 },
 		);

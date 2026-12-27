@@ -48,7 +48,7 @@ _(If you do define a `SERVER_API_KEY`, you should also create `packages/userscri
 ```bash
 ./install.sh
 ```
-This installs dependencies, builds the userscript, and starts the server now and at every login. It finishes by printing the URL to open in your browser to install the userscript, normally <http://localhost:3456/userscript.user.js>.
+This installs dependencies, builds the userscript, and starts the server now and at every login. It finishes by printing the URL to open in your browser to install the userscript, normally <http://localhost:3456>.
 
 The installer needs systemd. Without it, run `bun install`, `bun run build:userscript` and `bun run dev:server`, then open the same URL.
 
@@ -57,7 +57,7 @@ The installer needs systemd. Without it, run `bun install`, `bun run build:users
 ```bash
 git pull && ./install.sh
 ```
-Then open the userscript URL again.
+Then open the same URL again. After installing, reload any open YouTube tabs, which keep the old script until you do.
 
 ### About the service
 
@@ -93,7 +93,7 @@ Execute these commands from the root directory:
   bun run build:userscript
   ```
 
-  _(Produces output inside `packages/userscript/dist/@youtube-transcript/userscript.user.js`. With the server running, install or update it by opening <http://localhost:3456/userscript.user.js>)_
+  _(Produces output inside `packages/userscript/dist/@youtube-transcript/userscript.user.js`. With the server running, install or update it from <http://localhost:3456>)_
 
 ### Using CLI & Inspection Tools
 

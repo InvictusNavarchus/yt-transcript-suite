@@ -96,6 +96,10 @@ Returned if YouTube returns an error (e.g. video unavailable, transcripts disabl
 }
 ```
 
+### `GET /`
+
+A page for installing or updating the userscript. It shows the version on offer, or why there is none.
+
 ### `GET /userscript.user.js`
 
 Serves the built userscript so that Tampermonkey or Violentmonkey can install it from a URL. Run `bun run build:userscript` first; until then it returns `404`.
