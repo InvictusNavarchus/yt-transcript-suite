@@ -3,6 +3,10 @@ import { createButton, setButtonState } from '../ui/button';
 
 // ─── SHARED ───────────────────────────────────────────────────────────────────
 
+function getShortId(pathname: string): string | null {
+	return pathname.match(/^\/shorts\/([A-Za-z0-9_-]{11})/)?.[1] ?? null;
+}
+
 export function extractVideoId(card: Element): string | null {
 	const anchors = card.querySelectorAll('a[href*="/watch?v="]');
 	for (const a of anchors) {
@@ -17,6 +21,12 @@ export function extractVideoId(card: Element): string | null {
 			// skip malformed hrefs
 		}
 	}
+
+	const shortLink = card.querySelector<HTMLAnchorElement>(
+		'a[href*="/shorts/"]',
+	);
+	const shortId = shortLink && getShortId(new URL(shortLink.href).pathname);
+	if (shortId) return shortId;
 
 	const el = card.querySelector('[class*="content-id-"]');
 	if (el) {
@@ -116,6 +126,17 @@ function injectSearchCard(card: Element, btn: HTMLButtonElement): void {
 	card.querySelector(SEARCH_BUTTONS_SLOT)?.appendChild(btn);
 }
 
+// ─── SHORTS CARDS (feeds, channel pages, search) ─────────────────────────────
+
+const SHORTS_TITLE = '.shortsLockupViewModelHostOutsideMetadataTitle';
+
+function injectShortsCard(title: Element, btn: HTMLButtonElement): void {
+	// Under the title and view count: the card is too narrow for a button
+	// beside them.
+	btn.classList.add('yt-transcript-btn--stacked');
+	title.parentElement?.appendChild(btn);
+}
+
 // ─── ORCHESTRATOR ─────────────────────────────────────────────────────────────
 
 const METADATA_VM = 'yt-lockup-metadata-view-model';
@@ -142,7 +163,10 @@ export function injectIntoCard(card: Element, storage: Storage): void {
 	const newBtn = createButton(videoId, storage, initialState);
 
 	const metadataVM = card.querySelector(METADATA_VM);
-	if (metadataVM) {
+	const shortsTitle = card.querySelector(SHORTS_TITLE);
+	if (shortsTitle) {
+		injectShortsCard(shortsTitle, newBtn);
+	} else if (metadataVM) {
 		if (metadataVM.querySelector('.yt-transcript-btn')) return;
 
 		if (isWatchPage()) {
@@ -164,6 +188,7 @@ const CARD_SELECTORS = [
 	'ytd-compact-video-renderer',
 	'ytd-grid-video-renderer',
 	'yt-lockup-view-model',
+	'ytm-shorts-lockup-view-model-v2',
 ];
 
 export function injectAll(storage: Storage): void {

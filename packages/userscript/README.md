@@ -1,6 +1,6 @@
 # @youtube-transcript/userscript
 
-A browser userscript (compatible with Tampermonkey, Violentmonkey, etc.) that injects a **"Transcript"** button next to YouTube video cards (feeds, search, and the watch sidebar) and under the video you are watching.
+A browser userscript (compatible with Tampermonkey, Violentmonkey, etc.) that injects a **"Transcript"** button next to YouTube video and Shorts cards (feeds, search, and the watch sidebar) and under the video you are watching.
 
 When clicked, it sends a request to the local background server, receives the plaintext transcript, copies it directly to your system clipboard, and updates its local copy history.
 

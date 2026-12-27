@@ -118,7 +118,7 @@ html[dark] .yt-transcript-btn {
 	white-space: nowrap;
 }
 
-/* ── Watch page sidebar: full-width row below title/channel/views ── */
+/* ── Watch page sidebar and Shorts cards: own row below the text ── */
 .yt-transcript-btn--stacked {
 	margin-left: 0;
 	margin-right: 0;
