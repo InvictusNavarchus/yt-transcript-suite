@@ -19,12 +19,12 @@
 	},
 	"devDependencies": {
 		"@types/bun": "catalog:",
-		"nock": "^14.0.10",
+		"nock": "^14.0.17",
 		"typescript": "catalog:",
-		"vitest": "^4.0.18"
+		"vitest": "^4.1.12"
 	},
 	"dependencies": {
 		"entities": "^7.0.1",
-		"fast-xml-parser": "^5.4.2"
+		"fast-xml-parser": "^5.12.2"
 	}
 }

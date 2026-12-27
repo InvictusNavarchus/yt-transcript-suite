@@ -17,7 +17,7 @@
 	},
 	"dependencies": {
 		"@youtube-transcript/scraper": "workspace:*",
-		"clipboardy": "^5.3.1"
+		"clipboardy": "^5.3.2"
 	},
 	"devDependencies": {
 		"@types/bun": "catalog:",
