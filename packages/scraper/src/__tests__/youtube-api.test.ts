@@ -95,11 +95,8 @@ describe('fetchPlayerResponse', () => {
 		nock('https://www.youtube.com')
 			.post('/youtubei/v1/player')
 			.query({ key: API_KEY })
-			.reply((_uri, requestBody) => {
-				const body =
-					typeof requestBody === 'string'
-						? JSON.parse(requestBody)
-						: requestBody;
+			.reply(async (request: Request) => {
+				const body = await request.json();
 				if (
 					body.videoId === VIDEO_ID &&
 					body.context?.client?.clientName === 'ANDROID'

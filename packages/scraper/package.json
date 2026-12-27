@@ -19,7 +19,7 @@
 	},
 	"devDependencies": {
 		"@types/bun": "catalog:",
-		"nock": "^14.0.17",
+		"nock": "^15.0.7",
 		"typescript": "catalog:",
 		"vitest": "^4.1.12"
 	},
