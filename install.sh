@@ -60,6 +60,9 @@ uninstall() {
         warn "No systemd user instance; removed the unit file without stopping it."
     fi
     info "Removed $UNIT_NAME. Your .env and node_modules were left alone."
+    # Nothing outside the browser can remove it, and its buttons would stay on
+    # YouTube and fail on every click.
+    info "Also remove \"YouTube Copy Transcript\" from your userscript manager."
     exit 0
 }
 
