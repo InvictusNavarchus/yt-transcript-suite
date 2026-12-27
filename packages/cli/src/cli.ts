@@ -144,11 +144,13 @@ try {
 	process.stdout.write('\n');
 
 	if (copy) {
-		clipboardy.write(output);
-		setTimeout(() => {
-			console.error('\n✅ Copied to clipboard!');
-			process.exit(0);
-		}, 100);
+		try {
+			await clipboardy.write(output);
+		} catch (err) {
+			const reason = err instanceof Error ? err.message : String(err);
+			throw new Error(`Could not copy to the clipboard: ${reason}`);
+		}
+		console.error('\n✅ Copied to clipboard!');
 	}
 } catch (err) {
 	const message = err instanceof Error ? err.message : String(err);
