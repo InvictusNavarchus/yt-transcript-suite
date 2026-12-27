@@ -1,3 +1,28 @@
+/* ── Theme: YouTube sets the "dark" attribute on <html> ── */
+.yt-transcript-btn {
+	--ytt-text: #0f0f0f;
+	--ytt-bg: rgba(0, 0, 0, 0.05);
+	--ytt-bg-hover: rgba(0, 0, 0, 0.1);
+	--ytt-busy: #065fd4;
+	--ytt-busy-bg: rgba(6, 95, 212, 0.1);
+	--ytt-success: #107516;
+	--ytt-success-bg: rgba(16, 117, 22, 0.1);
+	--ytt-error: #c00;
+	--ytt-error-bg: rgba(204, 0, 0, 0.08);
+}
+
+html[dark] .yt-transcript-btn {
+	--ytt-text: #f1f1f1;
+	--ytt-bg: rgba(255, 255, 255, 0.1);
+	--ytt-bg-hover: rgba(255, 255, 255, 0.2);
+	--ytt-busy: #3ea6ff;
+	--ytt-busy-bg: rgba(62, 166, 255, 0.15);
+	--ytt-success: #2ba64a;
+	--ytt-success-bg: rgba(43, 166, 74, 0.15);
+	--ytt-error: #ff4e45;
+	--ytt-error-bg: rgba(255, 78, 69, 0.15);
+}
+
 .yt-transcript-btn {
 	display: inline-flex;
 	align-items: center;
@@ -8,8 +33,8 @@
 	padding: 6px 12px;
 	border: none;
 	border-radius: 18px;
-	background: rgba(255, 255, 255, 0.1);
-	color: #f1f1f1;
+	background: var(--ytt-bg);
+	color: var(--ytt-text);
 	font-size: 12px;
 	font-family: "Roboto", Arial, sans-serif;
 	font-weight: 500;
@@ -24,7 +49,7 @@
 }
 
 .yt-transcript-btn:hover {
-	background: rgba(255, 255, 255, 0.2);
+	background: var(--ytt-bg-hover);
 }
 
 .yt-transcript-btn:active {
@@ -43,8 +68,8 @@
 
 /* ── State: fetching ── */
 .yt-transcript-btn[data-state="fetching"] {
-	background: rgba(62, 166, 255, 0.15);
-	color: #3ea6ff;
+	background: var(--ytt-busy-bg);
+	color: var(--ytt-busy);
 	cursor: wait;
 	pointer-events: none;
 }
@@ -55,15 +80,15 @@
 
 /* ── State: success ── */
 .yt-transcript-btn[data-state="success"] {
-	background: rgba(43, 166, 74, 0.15);
-	color: #2ba64a;
+	background: var(--ytt-success-bg);
+	color: var(--ytt-success);
 	pointer-events: none;
 }
 
 /* ── State: copied ── */
 .yt-transcript-btn[data-state="copied"] {
-	background: rgba(255, 255, 255, 0.1);
-	color: #f1f1f1;
+	background: var(--ytt-bg);
+	color: var(--ytt-text);
 	pointer-events: auto;
 }
 
@@ -73,8 +98,8 @@
 
 /* ── State: error ── */
 .yt-transcript-btn[data-state="error"] {
-	background: rgba(255, 78, 69, 0.15);
-	color: #ff4e45;
+	background: var(--ytt-error-bg);
+	color: var(--ytt-error);
 	pointer-events: auto;
 }
 
