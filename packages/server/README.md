@@ -35,7 +35,7 @@ Run these commands from the monorepo root:
 Rather than starting the server by hand after every boot, install it as a systemd user service from the monorepo root:
 
 ```bash
-./install.sh              # install, enable at login, and start
+./install.sh              # install or update, enable at login, and start
 ./install.sh --uninstall  # stop, disable, and remove
 ```
 

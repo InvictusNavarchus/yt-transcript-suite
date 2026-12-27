@@ -28,15 +28,9 @@ YouTube strictly rate-limits or blocks non-residential IP addresses (like those 
 
 ## Getting Started
 
-### 1. Install Dependencies
+You need [Bun](https://bun.sh), and Tampermonkey or Violentmonkey in your browser.
 
-Run from the root directory:
-
-```bash
-bun install
-```
-
-### 2. Configure Environment Variables
+### 1. Configure Environment Variables
 
 This step is optional -- the server runs on port 3456 without authentication if no `.env` exists. To change either, copy the example and **edit it**:
 
@@ -49,16 +43,27 @@ _(If you change `PORT`, rebuild and reinstall the userscript: it reads the port 
 
 _(If you do define a `SERVER_API_KEY`, you should also create `packages/userscript/.env` containing `VITE_TRANSCRIPT_API_KEY=your_key`)_
 
-### 3. Autostart the Server (Optional)
-
-The server has to be running for the userscript to work. To have it start automatically at login instead of launching it by hand every boot:
+### 2. Install
 
 ```bash
 ./install.sh
 ```
-This installs a systemd **user** service (`yt-transcript-server.service`). Being a user service, it starts with your graphical session rather than at boot proper -- which is what you want, since the server is only useful once your browser is up. Run `loginctl enable-linger $USER` if you additionally need it reachable before login.
+This installs dependencies, builds the userscript, and starts the server now and at every login. It finishes by printing the URL to open in your browser to install the userscript, normally <http://localhost:3456/userscript.user.js>.
 
-Re-run `./install.sh` to apply any change to the unit template, and `./install.sh --uninstall` to remove it.
+The installer needs systemd. Without it, run `bun install`, `bun run build:userscript` and `bun run dev:server`, then open the same URL.
+
+### 3. Update
+
+```bash
+git pull && ./install.sh
+```
+Then open the userscript URL again.
+
+### About the service
+
+The installer creates a systemd **user** service (`yt-transcript-server.service`). Being a user service, it starts with your graphical session rather than at boot proper -- which is what you want, since the server is only useful once your browser is up. Run `loginctl enable-linger $USER` if you additionally need it reachable before login.
+
+Re-running `./install.sh` also applies changes to the unit template. `./install.sh --uninstall` removes the service.
 
 ```bash
 journalctl --user -u yt-transcript-server -f   # follow logs
@@ -81,7 +86,7 @@ Execute these commands from the root directory:
   bun run dev:server
   ```
 
-  _(Stop the systemd service first if you installed it -- see [Autostart](#3-autostart-the-server-optional) -- otherwise this fails to bind the port)_
+  _(Stop the systemd service first if you installed it -- see [About the service](#about-the-service) -- otherwise this fails to bind the port)_
 - **Build userscript:**
 
   ```bash

@@ -1,10 +1,11 @@
 #!/usr/bin/env bash
 #
-# Install (or remove) the YouTube transcript bridge as a systemd user service.
-# Safe to re-run: it re-renders the unit and restarts the service, so this is
-# also how you apply an edit to yt-transcript-server.service.in.
+# Install (or remove) the YouTube transcript bridge as a systemd user service,
+# and build the userscript it serves. Safe to re-run: it syncs dependencies,
+# rebuilds, re-renders the unit and restarts the service, so this is also how
+# you update after a `git pull`.
 #
-#   ./install.sh              install and start
+#   ./install.sh              install or update, and start
 #   ./install.sh --uninstall  stop, disable, and remove the unit
 
 set -euo pipefail
@@ -65,7 +66,7 @@ uninstall() {
 case "${1-}" in
     "")           ;;
     --uninstall)  uninstall ;;
-    -h|--help)    sed -n '2,9p' "${BASH_SOURCE[0]}" | sed 's/^# \?//'; exit 0 ;;
+    -h|--help)    sed -n '2,10p' "${BASH_SOURCE[0]}" | sed 's/^# \?//'; exit 0 ;;
     *)            die "unknown argument: $1 (try --help)" ;;
 esac
 
@@ -100,11 +101,11 @@ done
 
 # The scraper is a workspace dependency resolved through a symlink in
 # node_modules; without it the server dies on its first import, which under
-# Restart=always is an invisible restart loop.
-if [[ ! -e "$SERVER_DIR/node_modules/@youtube-transcript/scraper" ]]; then
-    info "Workspace dependencies are missing; running 'bun install'."
-    (cd "$REPO_ROOT" && bun install)
-fi
+# Restart=always is an invisible restart loop. Always run, not only when it is
+# missing: after a pull, an existing node_modules can be older than bun.lock.
+info "Syncing dependencies."
+(cd "$REPO_ROOT" && bun install --frozen-lockfile) \
+    || die "'bun install' failed; the service was left as it was."
 
 [[ -e "$SERVER_DIR/node_modules/@youtube-transcript/scraper" ]] \
     || die "@youtube-transcript/scraper is still unresolved after 'bun install'."
@@ -158,6 +159,13 @@ if command -v ss >/dev/null 2>&1 && ss -lntH "sport = :$PORT" 2>/dev/null | grep
     fi
 fi
 
+# --- Userscript -------------------------------------------------------------
+
+# After the .env checks, because the build bakes PORT into the script.
+info "Building the userscript."
+(cd "$REPO_ROOT" && bun run build:userscript) \
+    || die "the userscript build failed; the service was left as it was."
+
 # --- Install ----------------------------------------------------------------
 
 mkdir -p "$UNIT_DIR"
@@ -190,6 +198,16 @@ printf '  Stop:    systemctl --user stop %s\n' "$UNIT_NAME"
 printf '  Remove:  %s/install.sh --uninstall\n' "$REPO_ROOT"
 printf '\n'
 printf '  Listening on http://localhost:%s/transcript\n' "$PORT"
+printf '\n'
+# Same condition as the server: with a key set it refuses to serve the script,
+# because the build contains that key.
+if [[ -f "$ENV_FILE" ]] && grep -qE '^[[:space:]]*(export[[:space:]]+)?SERVER_API_KEY[[:space:]]*=[[:space:]]*[^[:space:]#]' "$ENV_FILE"; then
+    printf '  %sUserscript:%s paste this file into your userscript manager:\n' "$B" "$N"
+    printf '    %s\n' "$REPO_ROOT/packages/userscript/dist/@youtube-transcript/userscript.user.js"
+else
+    printf '  %sUserscript:%s open this in your browser to install or update it:\n' "$B" "$N"
+    printf '    http://localhost:%s/userscript.user.js\n' "$PORT"
+fi
 printf '\n'
 printf '%sHacking on the server?%s Stop the service first -- it holds :%s, so\n' "$Y" "$N" "$PORT"
 printf "  'bun run dev:server' would fail to bind while it is running.\n"
