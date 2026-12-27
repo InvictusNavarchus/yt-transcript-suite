@@ -43,9 +43,13 @@ This builds and outputs a single file:
 
 **Installation:**
 
-1. Open Tampermonkey in your browser.
-2. Create a new script, copy the entire contents of `userscript.user.js`, and paste it in.
-3. Save the script.
+With the local server running, open <http://localhost:3456/userscript.user.js> (use your own `PORT` if you changed it) and confirm the install in Tampermonkey or Violentmonkey.
+
+If you set a `SERVER_API_KEY`, the server refuses to serve the script because it contains the key. Paste the contents of the built file into a new script instead.
+
+**Updating:**
+
+Rebuild, then open the same URL again. The script also carries that URL as its `@updateURL` and `@downloadURL`, so the manager can check for updates itself. It only sees an update when `@version` rises, so bump `version` in this package's `package.json` with each change.
 
 ### 2. Development Mode
 

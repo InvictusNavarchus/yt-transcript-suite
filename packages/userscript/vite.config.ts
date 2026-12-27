@@ -7,6 +7,7 @@ const REPO_ROOT = `${import.meta.dirname}/../..`;
 export default defineConfig(({ mode }) => {
 	const { PORT } = loadEnv(mode, REPO_ROOT, 'PORT');
 	const serverOrigin = `http://localhost:${PORT || 3456}`;
+	const installUrl = `${serverOrigin}/userscript.user.js`;
 
 	return {
 		define: { __SERVER_ORIGIN__: JSON.stringify(serverOrigin) },
@@ -27,6 +28,8 @@ export default defineConfig(({ mode }) => {
 						'GM_setValue',
 					],
 					connect: ['localhost'],
+					updateURL: installUrl,
+					downloadURL: installUrl,
 					'run-at': 'document-idle',
 				},
 			}),

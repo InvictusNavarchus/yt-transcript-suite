@@ -88,7 +88,7 @@ Execute these commands from the root directory:
   bun run build:userscript
   ```
 
-  _(Produces output inside `packages/userscript/dist/@youtube-transcript/userscript.user.js` for installation in Tampermonkey/Violentmonkey)_
+  _(Produces output inside `packages/userscript/dist/@youtube-transcript/userscript.user.js`. With the server running, install or update it by opening <http://localhost:3456/userscript.user.js>)_
 
 ### Using CLI & Inspection Tools
 
