@@ -8,7 +8,6 @@ export default defineConfig({
 			userscript: {
 				name: 'YouTube Copy Transcript',
 				namespace: 'https://github.com/InvictusNavarchus/yt-transcript-suite',
-				version: '0.2.0',
 				description:
 					'Adds a "Copy Transcript" button to every YouTube video card. Remembers which videos you\'ve already copied.',
 				author: 'Invictus Navarchus',
