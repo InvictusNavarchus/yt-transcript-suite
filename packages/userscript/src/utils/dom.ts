@@ -64,21 +64,25 @@ function syncButton(
 	}
 }
 
-// ─── WATCH PAGE (/watch — the video being watched) ───────────────────────────
+// ─── CURRENT VIDEO (/watch and /shorts) ──────────────────────────────────────
 
 const WATCH_OWNER_ROW = 'ytd-watch-metadata #owner';
+const SHORTS_ACTION_BAR = 'ytd-reel-video-renderer reel-action-bar-view-model';
 
 function injectCurrentVideo(storage: Storage): void {
-	if (!isWatchPage()) return;
-
 	// The URL is the only reliable source here: links inside the metadata
-	// block can point to other videos.
-	const videoId = new URLSearchParams(window.location.search).get('v');
-	const ownerRow = document.querySelector(WATCH_OWNER_ROW);
-	if (!videoId || !ownerRow) return;
+	// block can point to other videos. The Shorts player is also reused while
+	// scrolling, with the URL following the Short on screen.
+	const { pathname, search } = window.location;
+	const shortId = getShortId(pathname);
+	const videoId =
+		shortId ?? (isWatchPage() ? new URLSearchParams(search).get('v') : null);
+	const slot = document.querySelector(
+		shortId ? SHORTS_ACTION_BAR : WATCH_OWNER_ROW,
+	);
+	if (!videoId || !slot) return;
 
-	const existing =
-		ownerRow.querySelector<HTMLButtonElement>('.yt-transcript-btn');
+	const existing = slot.querySelector<HTMLButtonElement>('.yt-transcript-btn');
 	if (existing) {
 		syncButton(existing, videoId, storage);
 		return;
@@ -89,8 +93,14 @@ function injectCurrentVideo(storage: Storage): void {
 		storage,
 		storage.hasCopied(videoId) ? 'copied' : 'idle',
 	);
-	btn.classList.add('yt-transcript-btn--current');
-	ownerRow.appendChild(btn);
+	if (shortId) {
+		// On top: the column is anchored to the bottom, so it grows upwards.
+		btn.classList.add('yt-transcript-btn--reel');
+		slot.prepend(btn);
+	} else {
+		btn.classList.add('yt-transcript-btn--current');
+		slot.appendChild(btn);
+	}
 }
 
 // ─── WATCH PAGE (/watch — sidebar recommendations) ────────────────────────────

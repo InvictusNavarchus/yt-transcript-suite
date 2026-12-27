@@ -54,7 +54,7 @@
     },
     "packages/userscript": {
       "name": "@youtube-transcript/userscript",
-      "version": "0.3.2",
+      "version": "0.3.3",
       "devDependencies": {
         "typescript": "catalog:",
         "vite": "^8.4.6",

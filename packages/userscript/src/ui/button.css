@@ -163,3 +163,65 @@ html[dark] .yt-transcript-btn {
 		left: 130%;
 	}
 }
+
+/* ── Shorts player: round icon with a label below, like its neighbours ──
+   The state colours move from the button to the circle. */
+.yt-transcript-btn--reel,
+.yt-transcript-btn--reel:hover,
+.yt-transcript-btn--reel[data-state] {
+	flex-direction: column;
+	gap: 4px;
+	width: 72px;
+	max-width: none;
+	margin: 0 -12px 12px;
+	padding: 0;
+	border-radius: 0;
+	background: none;
+	font-size: 12px;
+	font-weight: 400;
+}
+
+.yt-transcript-btn--reel .btn-icon-slot {
+	justify-content: center;
+	width: 48px;
+	height: 48px;
+	border-radius: 50%;
+	background: var(--ytt-bg);
+}
+
+.yt-transcript-btn--reel:hover .btn-icon-slot {
+	background: var(--ytt-bg-hover);
+}
+
+.yt-transcript-btn--reel[data-state="fetching"] .btn-icon-slot {
+	background: var(--ytt-busy-bg);
+}
+
+.yt-transcript-btn--reel[data-state="success"] .btn-icon-slot {
+	background: var(--ytt-success-bg);
+}
+
+.yt-transcript-btn--reel[data-state="error"] .btn-icon-slot {
+	background: var(--ytt-error-bg);
+}
+
+.yt-transcript-btn--reel .btn-icon {
+	width: 20px;
+	height: 20px;
+}
+
+.yt-transcript-btn--reel .btn-dot {
+	position: absolute;
+	top: 4px;
+	right: 16px;
+	width: 8px;
+	height: 8px;
+}
+
+.yt-transcript-btn--reel[data-state="error"] .btn-label {
+	max-width: 100%;
+}
+
+.yt-transcript-btn--reel[data-state="fetching"]::after {
+	display: none;
+}

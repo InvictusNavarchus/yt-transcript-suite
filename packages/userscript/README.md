@@ -1,6 +1,6 @@
 # @youtube-transcript/userscript
 
-A browser userscript (compatible with Tampermonkey, Violentmonkey, etc.) that injects a **"Transcript"** button next to YouTube video and Shorts cards (feeds, search, and the watch sidebar) and under the video you are watching.
+A browser userscript (compatible with Tampermonkey, Violentmonkey, etc.) that injects a **"Transcript"** button next to YouTube video and Shorts cards (feeds, search, and the watch sidebar) and beside the video or Short you are watching.
 
 When clicked, it sends a request to the local background server, receives the plaintext transcript, copies it directly to your system clipboard, and updates its local copy history.
 
@@ -8,7 +8,7 @@ When clicked, it sends a request to the local background server, receives the pl
 
 ## Features
 
-- **DOM Injection**: Automatically polls and injects buttons into YouTube's dynamic custom elements (video feeds, search results, the watch sidebar, and the current video).
+- **DOM Injection**: Automatically polls and injects buttons into YouTube's dynamic custom elements (video feeds, search results, the watch sidebar, the current video, and the Shorts player).
 - **Local Copy History**: Remembers which videos you have already copied, rendering a green dot indicator next to the button.
 - **Visible version**: Hover over a button to see which version of the script the tab is running.
 - **Readable errors**: Shows the server's error message on the button, with the full text on hover. It stays until you click to retry.
