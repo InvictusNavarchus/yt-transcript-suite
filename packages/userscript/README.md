@@ -49,7 +49,7 @@ If you set a `SERVER_API_KEY`, the server refuses to serve the script because it
 
 **Updating:**
 
-Rebuild, then open the same URL again. The script also carries that URL as its `@updateURL` and `@downloadURL`, so the manager can check for updates itself. It only sees an update when `@version` rises, so bump `version` in this package's `package.json` with each change.
+Rebuild, then open the same URL again. The script also carries that URL as its `@updateURL` and `@downloadURL`, so the manager can check for updates itself. It only sees an update when `@version` rises, so bump `version` in this package's `package.json` with each change. A commit hook checks this.
 
 ### 2. Development Mode
 

@@ -1,6 +1,9 @@
 pre-commit:
   piped: true
   jobs:
+    - name: userscript-version
+      run: bun scripts/check-userscript-version.ts
+
     - name: typecheck
       run: bun run typecheck
 
