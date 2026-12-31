@@ -1,4 +1,5 @@
 import fs from 'node:fs';
+import os from 'node:os';
 import path from 'node:path';
 import nock from 'nock';
 import { vi } from 'vitest';
@@ -345,6 +346,83 @@ describe('fetchTranscript', () => {
 			targetLanguage: 'en',
 			selectedLanguage: 'en',
 			reason: 'dedicated-target-language',
+		});
+	});
+});
+
+describe('debug capture on failure', () => {
+	let debugDir: string;
+	const read = (name: string) =>
+		fs.readFileSync(path.join(debugDir, VIDEO_ID, '1', name), 'utf8');
+
+	beforeEach(() => {
+		debugDir = fs.mkdtempSync(path.join(os.tmpdir(), 'yt-debug-'));
+	});
+	afterEach(() => {
+		fs.rmSync(debugDir, { recursive: true, force: true });
+	});
+
+	it('captures a rejected watch page', async () => {
+		await expect(
+			fetchTranscript(VIDEO_ID, {
+				debug: true,
+				debugDir,
+				videoFetch: async () => new Response('busy', { status: 503 }),
+			}),
+		).rejects.toThrow(YoutubeTranscriptVideoUnavailableError);
+		expect(JSON.parse(read('error.json'))).toEqual({
+			stage: 'watch',
+			status: 503,
+			body: 'busy',
+		});
+	});
+
+	it('keeps the watch page even when API key extraction fails', async () => {
+		mockWatchPage('https', 'missing key');
+		await expect(
+			fetchTranscript(VIDEO_ID, { debug: true, debugDir }),
+		).rejects.toThrow(YoutubeTranscriptNotAvailableError);
+		expect(read('00-watch-page.html')).toBe('missing key');
+	});
+
+	it.each([429, 200])(
+		'keeps both responses when the player returns HTTP %i with HTML',
+		async (status) => {
+			mockWatchPage();
+			await expect(
+				fetchTranscript(VIDEO_ID, {
+					debug: true,
+					debugDir,
+					playerFetch: async () => new Response('<html>', { status }),
+				}),
+			).rejects.toThrow(
+				status === 200 ? SyntaxError : YoutubeTranscriptVideoUnavailableError,
+			);
+			expect(read('00-watch-page.html')).toBe(loadFixture('watch.html'));
+			expect(JSON.parse(read('error.json'))).toEqual({
+				stage: 'player',
+				status,
+				body: '<html>',
+			});
+		},
+	);
+
+	it('records the failing stage without logging a signed request URL', async () => {
+		mockWatchPage();
+		mockPlayer(loadJsonFixture('player-success.json'));
+		const error = new TypeError('failed to fetch ?signature=secret');
+		await expect(
+			fetchTranscript(VIDEO_ID, {
+				debug: true,
+				debugDir,
+				transcriptFetch: async () => {
+					throw error;
+				},
+			}),
+		).rejects.toBe(error);
+		expect(JSON.parse(read('error.json'))).toEqual({
+			stage: 'transcript',
+			error: 'TypeError',
 		});
 	});
 });

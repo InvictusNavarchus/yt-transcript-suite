@@ -56,10 +56,17 @@ export async function fetchTranscript(
 		config?.debug ?? false,
 	);
 
-	const { apiKey, html: watchPageHtml } = await fetchApiKey(identifier, config);
-	const playerJson = await fetchPlayerResponse(identifier, apiKey, config);
-	await debug.write('00-watch-page.html', watchPageHtml);
-	await debug.writeJson('01-player-response.json', playerJson);
+	const { apiKey, html: watchPageHtml } = await fetchApiKey(
+		identifier,
+		config,
+		debug,
+	);
+	const playerJson = await fetchPlayerResponse(
+		identifier,
+		apiKey,
+		config,
+		debug,
+	);
 
 	// Check if YouTube is asking for login (rate limiting/bot detection)
 	// Do this AFTER saving debug data so the response is captured
@@ -78,7 +85,12 @@ export async function fetchTranscript(
 	await debug.writeJson('03-selection-decision.json', decision);
 
 	const transcriptUrl = buildTranscriptUrl(track, identifier);
-	const xml = await fetchTranscriptXml(transcriptUrl, identifier, config);
+	const xml = await fetchTranscriptXml(
+		transcriptUrl,
+		identifier,
+		config,
+		debug,
+	);
 	await debug.write('04-transcript.xml', xml);
 
 	const transcript = parseTranscriptXml(xml, identifier);

@@ -10,26 +10,59 @@ import type {
 	YouTubePlayerResponse,
 } from '../types';
 import { defaultFetch } from '../utils';
+import type { DebugHandler } from './debug';
 
 const BASE_URL = 'https://www.youtube.com';
+
+async function request(
+	stage: 'watch' | 'player' | 'transcript',
+	fetcher: typeof defaultFetch,
+	params: FetchParams,
+	debug?: DebugHandler,
+): Promise<Response> {
+	let response: Response;
+	try {
+		response = await fetcher(params);
+	} catch (error) {
+		// Transport errors can include signed URLs in their messages.
+		await debug?.writeJson('error.json', {
+			stage,
+			error: error instanceof Error ? error.name : 'FetchError',
+		});
+		throw error;
+	}
+	if (!response.ok && debug?.isEnabled()) {
+		await debug.writeJson('error.json', {
+			stage,
+			status: response.status,
+			body: await response.text().catch(() => null),
+		});
+	}
+	return response;
+}
 
 export async function fetchApiKey(
 	identifier: string,
 	config?: TranscriptConfig,
+	debug?: DebugHandler,
 ): Promise<{ apiKey: string; html: string }> {
 	const lang = config?.lang;
 	const userAgent = config?.userAgent ?? DEFAULT_USER_AGENT;
 	const watchUrl = `${BASE_URL}/watch?v=${identifier}`;
 
-	const videoPageResponse = config?.videoFetch
-		? await config.videoFetch({ url: watchUrl, lang, userAgent })
-		: await defaultFetch({ url: watchUrl, lang, userAgent });
+	const videoPageResponse = await request(
+		'watch',
+		config?.videoFetch ?? defaultFetch,
+		{ url: watchUrl, lang, userAgent },
+		debug,
+	);
 
 	if (!videoPageResponse.ok) {
 		throw new YoutubeTranscriptVideoUnavailableError(identifier);
 	}
 
 	const videoPageBody = await videoPageResponse.text();
+	await debug?.write('00-watch-page.html', videoPageBody);
 
 	if (videoPageBody.includes('class="g-recaptcha"')) {
 		throw new YoutubeTranscriptTooManyRequestError();
@@ -50,6 +83,7 @@ export async function fetchPlayerResponse(
 	identifier: string,
 	apiKey: string,
 	config?: TranscriptConfig,
+	debug?: DebugHandler,
 ): Promise<YouTubePlayerResponse> {
 	const lang = config?.lang;
 	const userAgent = config?.userAgent ?? DEFAULT_USER_AGENT;
@@ -74,16 +108,32 @@ export async function fetchPlayerResponse(
 		body: JSON.stringify(playerBody),
 	};
 
-	const playerRes = config?.playerFetch
-		? await config.playerFetch(playerFetchParams)
-		: await defaultFetch(playerFetchParams);
+	const playerRes = await request(
+		'player',
+		config?.playerFetch ?? defaultFetch,
+		playerFetchParams,
+		debug,
+	);
 
 	if (!playerRes.ok) {
 		throw new YoutubeTranscriptVideoUnavailableError(identifier);
 	}
 
-	const playerJson = (await playerRes.json()) as YouTubePlayerResponse;
+	if (!debug?.isEnabled()) return playerRes.json();
 
+	const body = await playerRes.text();
+	let playerJson: YouTubePlayerResponse;
+	try {
+		playerJson = JSON.parse(body);
+	} catch (error) {
+		await debug.writeJson('error.json', {
+			stage: 'player',
+			status: playerRes.status,
+			body,
+		});
+		throw error;
+	}
+	await debug.writeJson('01-player-response.json', playerJson);
 	return playerJson;
 }
 
@@ -91,13 +141,17 @@ export async function fetchTranscriptXml(
 	transcriptUrl: string,
 	identifier: string,
 	config?: TranscriptConfig,
+	debug?: DebugHandler,
 ): Promise<string> {
 	const lang = config?.lang;
 	const userAgent = config?.userAgent ?? DEFAULT_USER_AGENT;
 
-	const transcriptResponse = config?.transcriptFetch
-		? await config.transcriptFetch({ url: transcriptUrl, lang, userAgent })
-		: await defaultFetch({ url: transcriptUrl, lang, userAgent });
+	const transcriptResponse = await request(
+		'transcript',
+		config?.transcriptFetch ?? defaultFetch,
+		{ url: transcriptUrl, lang, userAgent },
+		debug,
+	);
 
 	if (!transcriptResponse.ok) {
 		if (transcriptResponse.status === 429) {
