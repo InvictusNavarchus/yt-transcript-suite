@@ -1,3 +1,5 @@
+#!/usr/bin/env bun
+
 /**
  * inspect.ts
  *
@@ -25,6 +27,7 @@ const args = process.argv.slice(2);
 if (args.length === 0 || args[0] === '--help' || args[0] === '-h') {
 	console.log(`
 Usage: bun run inspect <video-id-or-url> [options]
+       yt-inspect <video-id-or-url> [options]
 
 Options:
   --captions-only   Print only the captions subtree

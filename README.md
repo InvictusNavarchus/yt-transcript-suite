@@ -97,6 +97,8 @@ Execute these commands from the root directory:
 
 ### Using CLI & Inspection Tools
 
+To run `yt-transcript` and `yt-inspect` from any directory, [link the CLI with Bun](packages/cli/README.md#global-commands).
+
 - **Run CLI to print transcript:**
 
   ```bash

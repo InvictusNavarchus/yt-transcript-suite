@@ -27,6 +27,7 @@ import clipboardy from 'clipboardy';
 
 const HELP = `
 Usage: bun run cli <video-id-or-url> [options]
+       yt-transcript <video-id-or-url> [options]
 
 Options:
   --format <json|srt|vtt|text>   Output format  (default: text)
