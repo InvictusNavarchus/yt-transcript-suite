@@ -26,8 +26,7 @@ import clipboardy from 'clipboardy';
 // ─── Helpers ──────────────────────────────────────────────────────────────────
 
 const HELP = `
-Usage: bun run cli <video-id-or-url> [options]
-       yt-transcript <video-id-or-url> [options]
+Usage: yt-transcript <video-id-or-url> [options]
 
 Options:
   --format <json|srt|vtt|text>   Output format  (default: text)
@@ -40,13 +39,13 @@ Options:
   --help, -h                     Show this help message
 
 Examples:
-  bun run cli https://www.youtube.com/watch?v=dQw4w9WgXcQ
-  bun run cli dQw4w9WgXcQ --format srt
-  bun run cli dQw4w9WgXcQ --format json --metadata
-  bun run cli dQw4w9WgXcQ --lang fr
-  bun run cli dQw4w9WgXcQ --debug
-  bun run cli dQw4w9WgXcQ --debug --debug-dir /tmp/yt-debug
-  bun run cli dQw4w9WgXcQ --copy
+  yt-transcript https://www.youtube.com/watch?v=dQw4w9WgXcQ
+  yt-transcript dQw4w9WgXcQ --format srt
+  yt-transcript dQw4w9WgXcQ --format json --metadata
+  yt-transcript dQw4w9WgXcQ --lang fr
+  yt-transcript dQw4w9WgXcQ --debug
+  yt-transcript dQw4w9WgXcQ --debug --debug-dir /tmp/yt-debug
+  yt-transcript dQw4w9WgXcQ --copy
 `.trim();
 
 function parseArgs(argv: string[]): {

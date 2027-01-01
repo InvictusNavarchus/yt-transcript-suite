@@ -26,16 +26,15 @@ const args = process.argv.slice(2);
 
 if (args.length === 0 || args[0] === '--help' || args[0] === '-h') {
 	console.log(`
-Usage: bun run inspect <video-id-or-url> [options]
-       yt-inspect <video-id-or-url> [options]
+Usage: yt-inspect <video-id-or-url> [options]
 
 Options:
   --captions-only   Print only the captions subtree
   --help, -h        Show this help
 
-Example:
-  bun run inspect dQw4w9WgXcQ
-  bun run inspect dQw4w9WgXcQ --captions-only
+Examples:
+  yt-inspect dQw4w9WgXcQ
+  yt-inspect dQw4w9WgXcQ --captions-only
 `);
 	process.exit(0);
 }
