@@ -33,7 +33,8 @@ Options:
   --format <json|srt|vtt|text>   Output format  (default: text)
   --lang   <code>                Language code  (default: auto-detect)
   --metadata                     Include video metadata in the output
-  --debug                        Save debug files to organized directory
+  --debug                        Save debug files on successful runs too
+  --no-debug                     Disable automatic debug files on download failure
   --debug-dir <path>             Debug directory (default: ./debug)
   --copy, -c                     Copy the output to the clipboard
   --help, -h                     Show this help message
@@ -55,7 +56,7 @@ function parseArgs(argv: string[]): {
 	metadata: boolean;
 	help: boolean;
 	copy: boolean;
-	debug: boolean;
+	debug: TranscriptConfig['debug'];
 	debugDir: string;
 } {
 	const args = argv.slice(2); // strip "bun" and script path
@@ -65,7 +66,7 @@ function parseArgs(argv: string[]): {
 	let metadata = false;
 	let help = false;
 	let copy = false;
-	let debug = false;
+	let debug: TranscriptConfig['debug'] = 'on-failure';
 	let debugDir = './debug';
 
 	for (let i = 0; i < args.length; i++) {
@@ -77,6 +78,8 @@ function parseArgs(argv: string[]): {
 			copy = true;
 		} else if (arg === '--debug') {
 			debug = true;
+		} else if (arg === '--no-debug') {
+			debug = false;
 		} else if (arg === '--debug-dir') {
 			const value = args[++i];
 			if (!value) {
@@ -133,7 +136,8 @@ const config: TranscriptConfig = {
 	format,
 	...(lang ? { lang } : {}),
 	...(metadata ? { includeMetadata: true } : {}),
-	...(debug ? { debug: true, debugDir } : {}),
+	debug,
+	debugDir,
 };
 
 try {

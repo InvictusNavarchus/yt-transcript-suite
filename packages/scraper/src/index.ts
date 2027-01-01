@@ -47,15 +47,27 @@ export async function fetchTranscript(
 	config?: TranscriptConfig,
 ): Promise<TranscriptResponse[] | TranscriptWithMetadata | string> {
 	const identifier = retrieveVideoId(videoId);
-	const lang = config?.lang;
+	const debug = new DebugHandler(identifier, config?.debugDir, config?.debug);
+	try {
+		return await fetchTranscriptWithDebug(identifier, debug, config);
+	} catch (error) {
+		try {
+			await debug.saveFailure(error);
+		} catch (debugError) {
+			console.error('Could not save all debug files:', debugError);
+		}
+		throw error;
+	} finally {
+		const runDir = debug.getRunDir();
+		if (runDir) console.error(`📁 Debug files saved to: ${runDir}`);
+	}
+}
 
-	// Initialize debug handler (no-op if debug disabled)
-	const debug = new DebugHandler(
-		identifier,
-		config?.debugDir ?? './debug',
-		config?.debug ?? false,
-	);
-
+async function fetchTranscriptWithDebug(
+	identifier: string,
+	debug: DebugHandler,
+	config?: TranscriptConfig,
+): Promise<TranscriptResponse[] | TranscriptWithMetadata | string> {
 	const { apiKey, html: watchPageHtml } = await fetchApiKey(
 		identifier,
 		config,
@@ -80,7 +92,12 @@ export async function fetchTranscript(
 		tracks,
 	});
 
-	const { track, decision } = selectTrack(tracks, lang, identifier, playerJson);
+	const { track, decision } = selectTrack(
+		tracks,
+		config?.lang,
+		identifier,
+		playerJson,
+	);
 	await debug.writeJson('03-selected-track.json', track);
 	await debug.writeJson('03-selection-decision.json', decision);
 
@@ -111,25 +128,23 @@ export async function fetchTranscript(
 	const vttOutput = jsonTranscriptToVtt(transcript);
 	const textOutput = jsonTranscriptToPlaintext(transcript);
 
-	await debug.writeJson('08-output.json', jsonOutput);
-	await debug.write('09-output.srt', srtOutput);
-	await debug.write('10-output.vtt', vttOutput);
-	await debug.write('11-output.txt', textOutput);
+	if (config?.debug === true) {
+		await debug.writeJson('08-output.json', jsonOutput);
+		await debug.write('09-output.srt', srtOutput);
+		await debug.write('10-output.vtt', vttOutput);
+		await debug.write('11-output.txt', textOutput);
 
-	if (metadata) {
-		const yamlMetadata = metadataObjToYaml(metadata);
-		await debug.write(
-			'12-output-text-with-metadata.txt',
-			`${yamlMetadata}\n\n${textOutput}`,
-		);
-		await debug.writeJson('13-output-json-with-metadata.json', {
-			transcript: jsonOutput,
-			metadata,
-		});
-	}
-
-	if (debug.isEnabled()) {
-		console.error(`📁 Debug files saved to: ${debug.getVideoDir()}`);
+		if (metadata) {
+			const yamlMetadata = metadataObjToYaml(metadata);
+			await debug.write(
+				'12-output-text-with-metadata.txt',
+				`${yamlMetadata}\n\n${textOutput}`,
+			);
+			await debug.writeJson('13-output-json-with-metadata.json', {
+				transcript: jsonOutput,
+				metadata,
+			});
+		}
 	}
 
 	// Handle format conversion

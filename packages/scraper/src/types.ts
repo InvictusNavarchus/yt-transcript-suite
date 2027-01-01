@@ -12,7 +12,8 @@ export interface TranscriptConfig {
 	format?: 'json' | 'srt' | 'vtt' | 'text';
 	userAgent?: string;
 	includeMetadata?: boolean;
-	debug?: boolean;
+	/** Capture every run with true, or save diagnostics only on failure. */
+	debug?: boolean | 'on-failure';
 	debugDir?: string;
 	videoFetch?: (params: FetchParams) => Promise<Response>;
 	transcriptFetch?: (params: FetchParams) => Promise<Response>;

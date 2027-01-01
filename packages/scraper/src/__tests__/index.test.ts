@@ -362,6 +362,77 @@ describe('debug capture on failure', () => {
 		fs.rmSync(debugDir, { recursive: true, force: true });
 	});
 
+	it('discards buffered diagnostics after a successful download', async () => {
+		mockWatchPage();
+		mockPlayer(loadJsonFixture('player-success.json'));
+		mockTranscript();
+
+		await expect(
+			fetchTranscript(VIDEO_ID, { debug: 'on-failure', debugDir }),
+		).resolves.toHaveLength(2);
+		expect(fs.readdirSync(debugDir)).toEqual([]);
+	});
+
+	it('saves the original responses in separate directories for overlapping failures', async () => {
+		const videoFetch = vi.fn(
+			async () => new Response(loadFixture('watch.html')),
+		);
+		const fail = (status: number) =>
+			fetchTranscript(VIDEO_ID, {
+				debug: 'on-failure',
+				debugDir,
+				videoFetch,
+				playerFetch: async () =>
+					new Response(`Rejected with ${status}`, { status }),
+			});
+
+		const results = await Promise.allSettled([fail(429), fail(503)]);
+		expect(results).toMatchObject([
+			{
+				status: 'rejected',
+				reason: expect.any(YoutubeTranscriptTooManyRequestError),
+			},
+			{ status: 'rejected', reason: expect.any(YoutubeTranscriptHttpError) },
+		]);
+		expect(videoFetch).toHaveBeenCalledTimes(2);
+
+		const videoDir = path.join(debugDir, VIDEO_ID);
+		const runs = fs.readdirSync(videoDir).sort();
+		expect(runs).toEqual(['1', '2']);
+		const errors = runs.map((run) => {
+			const runDir = path.join(videoDir, run);
+			expect(
+				fs.readFileSync(path.join(runDir, '00-watch-page.html'), 'utf8'),
+			).toBe(loadFixture('watch.html'));
+			return JSON.parse(
+				fs.readFileSync(path.join(runDir, 'error.json'), 'utf8'),
+			);
+		});
+		expect(errors).toEqual(
+			expect.arrayContaining([
+				{ stage: 'player', status: 429, body: 'Rejected with 429' },
+				{ stage: 'player', status: 503, body: 'Rejected with 503' },
+			]),
+		);
+	});
+
+	it('keeps the download error when the debug directory cannot be created', async () => {
+		const blockedDir = path.join(debugDir, 'file');
+		fs.writeFileSync(blockedDir, '');
+		const stderr = vi.spyOn(console, 'error').mockImplementation(() => {});
+		await expect(
+			fetchTranscript(VIDEO_ID, {
+				debug: 'on-failure',
+				debugDir: blockedDir,
+				videoFetch: async () => new Response('busy', { status: 429 }),
+			}),
+		).rejects.toThrow(YoutubeTranscriptTooManyRequestError);
+		expect(stderr).toHaveBeenCalledWith(
+			'Could not save all debug files:',
+			expect.any(Error),
+		);
+	});
+
 	it('captures a rejected watch page', async () => {
 		await expect(
 			fetchTranscript(VIDEO_ID, {

@@ -41,8 +41,13 @@ bun run cli <video-id-or-url> [options]
 - **`--lang <code>`**: Language code, e.g. `en`, `fr` (default: auto-detect).
 - **`--metadata`**: Include video metadata (title, author, keywords, duration) as YAML header.
 - **`--copy` or `-c`**: Copy the final formatted output directly to the system clipboard.
-- **`--debug`**: Writes intermediate network results (watch HTML, player JSON response, captions list) to a debug folder.
+- **`--debug`**: Save debug files on successful downloads as well.
+- **`--no-debug`**: Disable automatic debug files on download failure.
 - **`--debug-dir <path>`**: Location of the debug folder (default: `./debug`).
+
+Failed downloads save diagnostics under `debug/<videoId>/<run>/` by default and
+print the run path to stderr. Treat the files as private because responses can contain
+signed URLs and tokens.
 
 #### Examples:
 

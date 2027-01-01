@@ -9,7 +9,6 @@ import path from 'node:path';
 export class DebugWriter {
 	private baseDir: string;
 	private videoId: string;
-	private runNumber: number = 0;
 	private videoDir: string;
 	private runDir: string = '';
 
@@ -20,31 +19,25 @@ export class DebugWriter {
 	}
 
 	/**
-	 * Get the next run number by finding the highest existing numbered folder
-	 */
-	private async getNextRunNumber(): Promise<number> {
-		try {
-			const entries = await readdir(this.videoDir, { withFileTypes: true });
-			const folders = entries.filter((e) => e.isDirectory());
-			const numbers = folders
-				.map((f) => parseInt(f.name, 10))
-				.filter((n) => !Number.isNaN(n));
-			return Math.max(0, ...numbers) + 1;
-		} catch {
-			// Directory doesn't exist yet
-			return 1;
-		}
-	}
-
-	/**
 	 * Ensure the run directory exists
 	 */
 	private async ensureDir(): Promise<void> {
-		if (this.runNumber === 0) {
-			this.runNumber = await this.getNextRunNumber();
+		if (this.runDir) return;
+
+		await mkdir(this.videoDir, { recursive: true, mode: 0o700 });
+		const entries = await readdir(this.videoDir);
+		const numbers = entries.filter((name) => /^\d+$/.test(name)).map(Number);
+		for (let run = Math.max(0, ...numbers) + 1; ; run++) {
+			const runDir = path.join(this.videoDir, String(run));
+			try {
+				// Reserve the directory so overlapping downloads cannot share a run.
+				await mkdir(runDir, { mode: 0o700 });
+				this.runDir = runDir;
+				return;
+			} catch (error) {
+				if ((error as NodeJS.ErrnoException).code !== 'EEXIST') throw error;
+			}
 		}
-		this.runDir = path.join(this.videoDir, this.runNumber.toString());
-		await mkdir(this.runDir, { recursive: true });
 	}
 
 	/**
@@ -60,7 +53,7 @@ export class DebugWriter {
 	async write(filename: string, content: string | Buffer): Promise<string> {
 		await this.ensureDir();
 		const filePath = this.getFilePath(filename);
-		await writeFile(filePath, content, 'utf-8');
+		await writeFile(filePath, content, { encoding: 'utf-8', mode: 0o600 });
 		return filePath;
 	}
 
@@ -79,6 +72,10 @@ export class DebugWriter {
 		return this.videoDir;
 	}
 
+	getRunDir(): string {
+		return this.runDir ? path.resolve(this.runDir) : '';
+	}
+
 	/**
 	 * Get the base debug directory
 	 */
@@ -92,17 +89,26 @@ export class DebugWriter {
  */
 export class DebugHandler {
 	private writer: DebugWriter | null;
+	private pending: Map<string, string | Buffer> | null;
 
-	constructor(videoId: string, baseDir?: string, enabled: boolean = false) {
+	constructor(
+		videoId: string,
+		baseDir?: string,
+		enabled: boolean | 'on-failure' = false,
+	) {
 		this.writer = enabled ? new DebugWriter(videoId, baseDir) : null;
+		this.pending = enabled === 'on-failure' ? new Map() : null;
 	}
 
 	/**
 	 * Write a debug file if debug mode is enabled
 	 */
 	async write(filename: string, content: string | Buffer): Promise<void> {
-		if (!this.writer) return;
-		await this.writer.write(filename, content);
+		if (this.pending) {
+			this.pending.set(filename, content);
+		} else {
+			await this.writer?.write(filename, content);
+		}
 	}
 
 	/**
@@ -110,7 +116,29 @@ export class DebugHandler {
 	 */
 	async writeJson(filename: string, data: unknown): Promise<void> {
 		if (!this.writer) return;
-		await this.writer.writeJson(filename, data);
+		await this.write(filename, JSON.stringify(data, null, 2));
+	}
+
+	async saveFailure(error: unknown): Promise<void> {
+		if (!this.pending || !this.writer) return;
+
+		const failure = this.pending.get('error.json');
+		if (failure === undefined) {
+			// Error messages can embed signed URLs or text from a response.
+			await this.writer.writeJson('error.json', {
+				error: error instanceof Error ? error.name : 'UnknownError',
+			});
+		} else {
+			await this.writer.write('error.json', failure);
+		}
+		for (const [filename, content] of this.pending) {
+			if (filename !== 'error.json') await this.writer.write(filename, content);
+		}
+		this.pending.clear();
+	}
+
+	getRunDir(): string {
+		return this.writer?.getRunDir() ?? '';
 	}
 
 	/**

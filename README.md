@@ -195,5 +195,5 @@ sequenceDiagram
 
 - **Who fetches the transcript?** The `@youtube-transcript/scraper` library (imported by `@youtube-transcript/cli`).
 - **Who copies to the clipboard?** The `@youtube-transcript/cli` package, utilizing the `clipboardy` library to interface with your OS clipboard.
-- **Who writes debug files?** The `@youtube-transcript/scraper` debug handler writes intermediate HTTP responses to a local `./debug` directory if the `--debug` flag is passed.
+- **When are debug files written?** The CLI saves them on download failure by default. Add `--debug` to save successful runs too, or `--no-debug` to disable capture.
 - **Where can I diagnose a failed download?** Check `debug/<videoId>/<run>/`. The server enables debugging automatically. The scraper saves the watch page before extracting the API key. For HTTP errors or invalid player JSON, `error.json` records the stage, HTTP status and response body when readable. If the request throws before returning a response, it records the stage and error name. Treat these files as private because raw responses can contain tokens and signed URLs.
