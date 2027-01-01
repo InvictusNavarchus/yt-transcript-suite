@@ -1,8 +1,9 @@
 import { DEFAULT_USER_AGENT } from '../constants';
 import {
+	YoutubeTranscriptHttpError,
 	YoutubeTranscriptNotAvailableError,
+	type YoutubeTranscriptRequestStage,
 	YoutubeTranscriptTooManyRequestError,
-	YoutubeTranscriptVideoUnavailableError,
 } from '../errors';
 import type {
 	FetchParams,
@@ -15,7 +16,8 @@ import type { DebugHandler } from './debug';
 const BASE_URL = 'https://www.youtube.com';
 
 async function request(
-	stage: 'watch' | 'player' | 'transcript',
+	stage: YoutubeTranscriptRequestStage,
+	videoId: string,
 	fetcher: typeof defaultFetch,
 	params: FetchParams,
 	debug?: DebugHandler,
@@ -31,14 +33,19 @@ async function request(
 		});
 		throw error;
 	}
-	if (!response.ok && debug?.isEnabled()) {
+	if (response.ok) return response;
+
+	if (debug?.isEnabled()) {
 		await debug.writeJson('error.json', {
 			stage,
 			status: response.status,
 			body: await response.text().catch(() => null),
 		});
 	}
-	return response;
+	if (response.status === 429) {
+		throw new YoutubeTranscriptTooManyRequestError(stage);
+	}
+	throw new YoutubeTranscriptHttpError(videoId, stage, response.status);
 }
 
 export async function fetchApiKey(
@@ -52,14 +59,11 @@ export async function fetchApiKey(
 
 	const videoPageResponse = await request(
 		'watch',
+		identifier,
 		config?.videoFetch ?? defaultFetch,
 		{ url: watchUrl, lang, userAgent },
 		debug,
 	);
-
-	if (!videoPageResponse.ok) {
-		throw new YoutubeTranscriptVideoUnavailableError(identifier);
-	}
 
 	const videoPageBody = await videoPageResponse.text();
 	await debug?.write('00-watch-page.html', videoPageBody);
@@ -110,14 +114,11 @@ export async function fetchPlayerResponse(
 
 	const playerRes = await request(
 		'player',
+		identifier,
 		config?.playerFetch ?? defaultFetch,
 		playerFetchParams,
 		debug,
 	);
-
-	if (!playerRes.ok) {
-		throw new YoutubeTranscriptVideoUnavailableError(identifier);
-	}
 
 	if (!debug?.isEnabled()) return playerRes.json();
 
@@ -148,17 +149,11 @@ export async function fetchTranscriptXml(
 
 	const transcriptResponse = await request(
 		'transcript',
+		identifier,
 		config?.transcriptFetch ?? defaultFetch,
 		{ url: transcriptUrl, lang, userAgent },
 		debug,
 	);
-
-	if (!transcriptResponse.ok) {
-		if (transcriptResponse.status === 429) {
-			throw new YoutubeTranscriptTooManyRequestError();
-		}
-		throw new YoutubeTranscriptNotAvailableError(identifier);
-	}
 
 	return transcriptResponse.text();
 }

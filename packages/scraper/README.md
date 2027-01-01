@@ -115,6 +115,11 @@ regional variants and prefers dedicated captions; a regional request such as
 If the required language is unavailable, it throws
 `YoutubeTranscriptNotAvailableLanguageError` instead of returning another language.
 
+HTTP 429 from the watch page, player, or transcript request raises
+`YoutubeTranscriptTooManyRequestError`. Other unsuccessful HTTP responses
+raise `YoutubeTranscriptHttpError` with the request stage, status, and video ID.
+The scraper reports YouTube's own playability reason when the player provides one.
+
 With debugging enabled, `03-selection-decision.json` records the inferred
 language (when known), evidence, target language, selected language, caption kind,
 and selection reason alongside the existing `03-selected-track.json` artifact.

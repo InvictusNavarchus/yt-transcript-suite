@@ -1,9 +1,9 @@
 import nock from 'nock';
 import { afterAll, afterEach, beforeAll, describe, expect, it } from 'vitest';
 import {
+	YoutubeTranscriptHttpError,
 	YoutubeTranscriptNotAvailableError,
 	YoutubeTranscriptTooManyRequestError,
-	YoutubeTranscriptVideoUnavailableError,
 } from '../errors';
 import {
 	fetchApiKey,
@@ -65,16 +65,23 @@ describe('fetchApiKey', () => {
 		);
 	});
 
-	it('should throw YoutubeTranscriptVideoUnavailableError on non-OK status', async () => {
-		nock('https://www.youtube.com')
-			.get('/watch')
-			.query({ v: VIDEO_ID })
-			.reply(404);
+	it.each([
+		[404, YoutubeTranscriptHttpError],
+		[429, YoutubeTranscriptTooManyRequestError],
+	] as const)(
+		'should report HTTP %i from the watch page',
+		async (status, errorType) => {
+			nock('https://www.youtube.com')
+				.get('/watch')
+				.query({ v: VIDEO_ID })
+				.reply(status);
 
-		await expect(fetchApiKey(VIDEO_ID)).rejects.toThrow(
-			YoutubeTranscriptVideoUnavailableError,
-		);
-	});
+			const request = fetchApiKey(VIDEO_ID);
+			await expect(request).rejects.toThrow(errorType);
+			await expect(request).rejects.toThrow('watch page request');
+			await expect(request).rejects.toThrow(`HTTP ${status}`);
+		},
+	);
 
 	it('should throw YoutubeTranscriptNotAvailableError when API key is missing', async () => {
 		nock('https://www.youtube.com')
@@ -110,16 +117,23 @@ describe('fetchPlayerResponse', () => {
 		expect(result).toEqual(mockResponse);
 	});
 
-	it('should throw YoutubeTranscriptVideoUnavailableError on non-OK status', async () => {
-		nock('https://www.youtube.com')
-			.post('/youtubei/v1/player')
-			.query({ key: API_KEY })
-			.reply(500);
+	it.each([
+		[500, YoutubeTranscriptHttpError],
+		[429, YoutubeTranscriptTooManyRequestError],
+	] as const)(
+		'should report HTTP %i from the player',
+		async (status, errorType) => {
+			nock('https://www.youtube.com')
+				.post('/youtubei/v1/player')
+				.query({ key: API_KEY })
+				.reply(status);
 
-		await expect(fetchPlayerResponse(VIDEO_ID, API_KEY)).rejects.toThrow(
-			YoutubeTranscriptVideoUnavailableError,
-		);
-	});
+			const request = fetchPlayerResponse(VIDEO_ID, API_KEY);
+			await expect(request).rejects.toThrow(errorType);
+			await expect(request).rejects.toThrow('player request');
+			await expect(request).rejects.toThrow(`HTTP ${status}`);
+		},
+	);
 });
 
 describe('fetchTranscriptXml', () => {
@@ -148,14 +162,18 @@ describe('fetchTranscriptXml', () => {
 		);
 	});
 
-	it('should throw YoutubeTranscriptNotAvailableError on other non-OK status codes', async () => {
+	it('reports other HTTP failures from the transcript request', async () => {
 		nock('https://www.youtube.com')
 			.get('/api/timedtext')
 			.query({ lang: 'en', v: VIDEO_ID })
 			.reply(500);
 
-		await expect(fetchTranscriptXml(transcriptUrl, VIDEO_ID)).rejects.toThrow(
-			YoutubeTranscriptNotAvailableError,
-		);
+		const request = fetchTranscriptXml(transcriptUrl, VIDEO_ID);
+		await expect(request).rejects.toBeInstanceOf(YoutubeTranscriptHttpError);
+		await expect(request).rejects.toMatchObject({
+			stage: 'transcript',
+			status: 500,
+			videoId: VIDEO_ID,
+		});
 	});
 });

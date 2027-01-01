@@ -5,12 +5,12 @@ import nock from 'nock';
 import { vi } from 'vitest';
 import {
 	YoutubeTranscriptDisabledError,
+	YoutubeTranscriptHttpError,
 	YoutubeTranscriptInvalidVideoIdError,
 	YoutubeTranscriptNotAvailableError,
 	YoutubeTranscriptNotAvailableLanguageError,
 	YoutubeTranscriptTooManyRequestError,
 	YoutubeTranscriptUnplayableError,
-	YoutubeTranscriptVideoUnavailableError,
 } from '../errors';
 import { fetchTranscript } from '../index';
 
@@ -369,7 +369,7 @@ describe('debug capture on failure', () => {
 				debugDir,
 				videoFetch: async () => new Response('busy', { status: 503 }),
 			}),
-		).rejects.toThrow(YoutubeTranscriptVideoUnavailableError);
+		).rejects.toThrow(YoutubeTranscriptHttpError);
 		expect(JSON.parse(read('error.json'))).toEqual({
 			stage: 'watch',
 			status: 503,
@@ -396,7 +396,7 @@ describe('debug capture on failure', () => {
 					playerFetch: async () => new Response('<html>', { status }),
 				}),
 			).rejects.toThrow(
-				status === 200 ? SyntaxError : YoutubeTranscriptVideoUnavailableError,
+				status === 200 ? SyntaxError : YoutubeTranscriptTooManyRequestError,
 			);
 			expect(read('00-watch-page.html')).toBe(loadFixture('watch.html'));
 			expect(JSON.parse(read('error.json'))).toEqual({
@@ -456,18 +456,18 @@ describe('Error Handling', () => {
 		expect((error as Error).message).toMatch(reason);
 	});
 
-	it('should throw YoutubeTranscriptVideoUnavailableError when watch page returns non-OK', async () => {
+	it('reports HTTP failures from the watch page', async () => {
 		nock('https://www.youtube.com')
 			.get('/watch')
 			.query({ v: VIDEO_ID })
 			.reply(404);
 
 		await expect(fetchTranscript(VIDEO_ID)).rejects.toThrow(
-			YoutubeTranscriptVideoUnavailableError,
+			YoutubeTranscriptHttpError,
 		);
 	});
 
-	it('should throw YoutubeTranscriptVideoUnavailableError when player endpoint returns non-OK', async () => {
+	it('reports HTTP failures from the player endpoint', async () => {
 		mockWatchPage();
 		nock('https://www.youtube.com')
 			.post('/youtubei/v1/player')
@@ -475,7 +475,7 @@ describe('Error Handling', () => {
 			.reply(500);
 
 		await expect(fetchTranscript(VIDEO_ID)).rejects.toThrow(
-			YoutubeTranscriptVideoUnavailableError,
+			YoutubeTranscriptHttpError,
 		);
 	});
 
@@ -492,7 +492,7 @@ describe('Error Handling', () => {
 		);
 	});
 
-	it('should throw YoutubeTranscriptNotAvailableError when transcript fetch returns non-OK non-429', async () => {
+	it('reports HTTP failures when fetching transcript XML', async () => {
 		mockWatchPage();
 		mockPlayer(loadJsonFixture('player-success.json'));
 		nock('https://www.youtube.com')
@@ -501,7 +501,7 @@ describe('Error Handling', () => {
 			.reply(500);
 
 		await expect(fetchTranscript(VIDEO_ID)).rejects.toThrow(
-			YoutubeTranscriptNotAvailableError,
+			YoutubeTranscriptHttpError,
 		);
 	});
 

@@ -1,9 +1,32 @@
+export type YoutubeTranscriptRequestStage = 'watch' | 'player' | 'transcript';
+
+const stageLabel: Record<YoutubeTranscriptRequestStage, string> = {
+	watch: 'watch page',
+	player: 'player',
+	transcript: 'transcript',
+};
+
 export class YoutubeTranscriptTooManyRequestError extends Error {
-	constructor() {
+	constructor(stage?: YoutubeTranscriptRequestStage) {
 		super(
-			'YouTube is receiving too many requests from your IP address. Please try again later or use a proxy. If the issue persists, consider reducing the frequency of requests.',
+			stage
+				? `YouTube rate-limited the ${stageLabel[stage]} request (HTTP 429). Please try again later.`
+				: 'YouTube detected unusual traffic and is asking you to complete a CAPTCHA. Please try again later.',
 		);
 		this.name = 'YoutubeTranscriptTooManyRequestError';
+	}
+}
+
+export class YoutubeTranscriptHttpError extends Error {
+	constructor(
+		public readonly videoId: string,
+		public readonly stage: YoutubeTranscriptRequestStage,
+		public readonly status: number,
+	) {
+		super(
+			`YouTube returned HTTP ${status} for the ${stageLabel[stage]} request (video ID "${videoId}").`,
+		);
+		this.name = 'YoutubeTranscriptHttpError';
 	}
 }
 

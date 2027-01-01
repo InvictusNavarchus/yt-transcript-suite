@@ -111,9 +111,7 @@ describe('inspectPlayerResponseDebug', () => {
 		expect(result.playabilityStatus).toBe('ERROR');
 		expect(result.debug.steps).toHaveLength(2);
 		expect(result.debug.steps[1].status).toBe('error');
-		expect(String(result.debug.steps[1].details.error)).toMatch(
-			/too many requests/i,
-		);
+		expect(String(result.debug.steps[1].details.error)).toMatch(/CAPTCHA/i);
 		expect(result.debug.watchPageHtml?.apiKeyFound).toBe(false);
 	});
 
